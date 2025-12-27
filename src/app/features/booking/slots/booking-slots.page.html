@@ -1,0 +1,37 @@
+<div class="space-y-4">
+  <div class="bg-white rounded-2xl border p-4">
+    <h2 class="text-xl font-bold">Elegí un horario</h2>
+    <p class="text-sm text-neutral-500">
+      {{ state.serviceName }} · {{ state.date }}
+    </p>
+  </div>
+
+  <div *ngIf="loading" class="text-sm text-neutral-500">Cargando...</div>
+
+  <div *ngIf="errorMsg" class="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl">
+    {{ errorMsg }}
+  </div>
+
+  <div *ngIf="!loading && slots.length === 0" class="bg-white border rounded-2xl p-4 text-sm text-neutral-500">
+    No hay horarios disponibles.
+  </div>
+
+  <div class="grid grid-cols-2 gap-3" *ngIf="!loading && slots.length > 0">
+    <button
+      *ngFor="let t of slots"
+      (click)="choose(t)"
+      class="py-4 rounded-2xl bg-white border text-lg font-semibold active:scale-[0.99] transition"
+    >
+      {{ t }}
+    </button>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2">
+    <button class="py-3 rounded-xl border bg-white" routerLink="/booking/date">
+      Volver
+    </button>
+    <button class="py-3 rounded-xl border bg-white" (click)="load()" [disabled]="loading">
+      Recargar
+    </button>
+  </div>
+</div>

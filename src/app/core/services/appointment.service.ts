@@ -1,0 +1,69 @@
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { APP_CONFIG, AppConfig } from '../config/app.config';
+
+export interface CreateAppointmentRequest {
+  businessId: number;
+  serviceId: number;
+  clientId: number;
+  date: string; // yyyy-MM-dd
+  time: string; // HH:mm
+}
+
+export interface AppointmentResponse {
+  id: number;
+  date: string;
+  time: string;
+  status: 'RESERVED' | 'CANCELED' | 'ATTENDED';
+  clientId: number;
+  clientName: string;
+  clientPhone: string;
+  serviceId: number;
+  serviceName: string;
+  serviceDurationMin: number;
+}
+
+@Injectable({ providedIn: 'root' })
+export class AppointmentService {
+  private readonly api: string;
+
+  constructor(
+    private http: HttpClient,
+    @Inject(APP_CONFIG) config: AppConfig
+  ) {
+    this.api = `${config.apiUrl}/appointments`;
+  }
+
+  create(payload: CreateAppointmentRequest): Observable<AppointmentResponse> {
+    return this.http.post<AppointmentResponse>(this.api, payload);
+  }
+
+  getAvailableSlots(businessId: number, serviceId: number, date: string): Observable<string[]> {
+    const params = new HttpParams()
+      .set('businessId', businessId.toString())
+      .set('serviceId', serviceId.toString())
+      .set('date', date);
+
+    return this.http.get<string[]>(`${this.api}/slots`, { params });
+  }
+
+  getByDay(businessId: number, date: string): Observable<AppointmentResponse[]> {
+    const params = new HttpParams()
+      .set('businessId', businessId.toString())
+      .set('date', date);
+
+    return this.http.get<AppointmentResponse[]>(`${this.api}/day`, { params });
+  }
+
+  cancel(id: number): Observable<void> {
+    return this.http.put<void>(`${this.api}/${id}/cancel`, {});
+  }
+
+  getByPhone(phone: string): Observable<AppointmentResponse[]> {
+    return this.http.get<AppointmentResponse[]>(
+      `${this.api}/by-phone`,
+      { params: { phone } }
+    );
+  }
+}

@@ -1,0 +1,59 @@
+<div class="space-y-4">
+  <div class="bg-white rounded-2xl border p-4">
+    <h2 class="text-xl font-bold">Mis turnos</h2>
+    <p class="text-sm text-neutral-500">Buscá por tu número de teléfono</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border p-4 space-y-3">
+    <label class="text-sm text-neutral-600">Teléfono</label>
+    <input
+      [(ngModel)]="phone"
+      inputmode="tel"
+      placeholder="Ej: 3794000001"
+      class="w-full p-3 border rounded-xl text-lg"
+    />
+
+    <button
+      (click)="load()"
+      [disabled]="loading || !phone.trim()"
+      class="w-full bg-neutral-900 text-white py-3 rounded-xl text-lg disabled:opacity-50"
+    >
+      {{ loading ? 'Buscando...' : 'Buscar' }}
+    </button>
+
+    <div *ngIf="errorMsg" class="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl">
+      {{ errorMsg }}
+    </div>
+  </div>
+
+  <div class="space-y-3" *ngIf="appointments.length > 0">
+    <div
+      *ngFor="let a of appointments"
+      class="bg-white border rounded-2xl p-4"
+    >
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="font-semibold text-lg">{{ a.serviceName }}</div>
+          <div class="text-sm text-neutral-500">{{ a.date }} · {{ a.time }}</div>
+          <div class="text-xs text-neutral-500">{{ a.clientName }} · {{ a.clientPhone }}</div>
+        </div>
+
+        <span class="text-xs px-2 py-1 rounded-lg border" [ngClass]="badge(a.status)">
+          {{ a.status }}
+        </span>
+      </div>
+
+      <button
+        *ngIf="a.status === 'RESERVED'"
+        (click)="cancel(a.id)"
+        class="mt-3 w-full py-3 rounded-xl border border-red-200 text-red-700 bg-red-50"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && appointments.length === 0 && phone.trim()" class="text-sm text-neutral-500">
+    No se encontraron turnos para ese teléfono.
+  </div>
+</div>

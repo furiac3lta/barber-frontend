@@ -1,0 +1,34 @@
+<div class="space-y-4">
+  <div class="bg-white rounded-2xl border p-4">
+    <h2 class="text-xl font-bold">Elegí la fecha</h2>
+    <p class="text-sm text-neutral-500">
+      {{ state.serviceName || 'Servicio' }}
+    </p>
+  </div>
+
+  <!-- IMPORTANTE: NO usamos showPicker() para evitar bugs Firefox -->
+  <div class="bg-white rounded-2xl border p-4 space-y-3">
+    <label class="text-sm text-neutral-600">Fecha</label>
+    <input
+      type="date"
+      [value]="state.date"
+      (change)="onDateChange($event)"
+      class="w-full p-3 border rounded-xl text-lg bg-white"
+    />
+
+    <button
+      class="w-full bg-neutral-900 text-white py-3 rounded-xl text-lg disabled:opacity-50"
+      [disabled]="!state.date"
+      (click)="next()"
+    >
+      Continuar
+    </button>
+  </div>
+
+  <button
+    class="w-full py-3 rounded-xl border bg-white"
+    routerLink="/booking/services"
+  >
+    Volver
+  </button>
+</div>
