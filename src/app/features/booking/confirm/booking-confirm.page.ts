@@ -1,9 +1,15 @@
-import { Component, inject } from '@angular/core';
+// src/app/features/booking/confirm/booking-confirm.page.ts
+
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
-import { BookingStateService } from '../booking.state';
-import { AppointmentService, AppointmentResponse } from '../../../core/services/appointment.service';
+import { BookingStateService } from '../booking-state.service.ts';
+import {
+  AppointmentService,
+  AppointmentResponse,
+  CreateAppointmentRequest
+} from '../../../core/services/appointment.service';
 
 @Component({
   standalone: true,
@@ -11,7 +17,8 @@ import { AppointmentService, AppointmentResponse } from '../../../core/services/
   imports: [CommonModule],
   templateUrl: './booking-confirm.page.html',
 })
-export class BookingConfirmPage {
+export class BookingConfirmPage implements OnInit {
+
   state = inject(BookingStateService);
   router = inject(Router);
   private appointmentService = inject(AppointmentService);
@@ -20,7 +27,6 @@ export class BookingConfirmPage {
   errorMsg = '';
   ok = false;
 
-  // 👇 guardamos la respuesta real
   appointment?: AppointmentResponse;
 
   ngOnInit() {
@@ -30,24 +36,25 @@ export class BookingConfirmPage {
   }
 
   confirm() {
+    if (!this.state.isReadyForConfirm()) return;
+
     this.loading = true;
     this.errorMsg = '';
 
-    this.appointmentService.create({
-      businessId: this.state.businessId,
+    const req: CreateAppointmentRequest = {
+      businessId: this.state.businessId!,
+      barberId: this.state.barberId!,
       serviceId: this.state.serviceId!,
-      clientId: this.state.clientId,
-      date: this.state.date,
-      time: this.state.time
-    }).subscribe({
-      next: (res) => {
+      clientId: this.state.clientId!,
+      date: this.state.date!,
+      time: this.state.time!
+    };
+
+    this.appointmentService.create(req).subscribe({
+      next: (res: AppointmentResponse) => {
         this.loading = false;
         this.ok = true;
-
-        // ✅ guardamos lo que vino del backend
         this.appointment = res;
-
-        // ⚠️ recién ahora limpiamos el state
         this.state.reset();
       },
       error: (err) => {
@@ -61,4 +68,3 @@ export class BookingConfirmPage {
     this.router.navigate(['/booking/services']);
   }
 }
-

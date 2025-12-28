@@ -1,0 +1,89 @@
+<div class="space-y-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold">Dashboard Admin</h1>
+    <button class="px-3 py-2 rounded-lg border" (click)="load()" [disabled]="loading">
+      Recargar
+    </button>
+  </div>
+
+  <p class="text-sm text-neutral-500">Business #{{ businessId }}</p>
+
+  <div *ngIf="loading" class="p-4 rounded-xl border bg-white">
+    Cargando...
+  </div>
+
+  <div *ngIf="errorMsg" class="p-4 rounded-xl border bg-white text-red-600">
+    {{ errorMsg }}
+  </div>
+
+  <ng-container *ngIf="data && !loading">
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="p-4 rounded-xl border bg-white">
+        <div class="text-xs text-neutral-500">Hoy</div>
+        <div class="text-2xl font-bold">{{ data.today.total }}</div>
+        <div class="text-xs text-neutral-500 mt-1">
+          R {{ data.today.reserved }} · C {{ data.today.canceled }} · A {{ data.today.attended }}
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border bg-white">
+        <div class="text-xs text-neutral-500">Semana</div>
+        <div class="text-2xl font-bold">{{ data.week.total }}</div>
+        <div class="text-xs text-neutral-500 mt-1">
+          R {{ data.week.reserved }} · C {{ data.week.canceled }} · A {{ data.week.attended }}
+        </div>
+      </div>
+
+      <div class="p-4 rounded-xl border bg-white">
+        <div class="text-xs text-neutral-500">Servicios activos</div>
+        <div class="text-2xl font-bold">{{ data.counts.activeServices }}</div>
+      </div>
+
+      <div class="p-4 rounded-xl border bg-white">
+        <div class="text-xs text-neutral-500">Barberos activos</div>
+        <div class="text-2xl font-bold">{{ data.counts.activeBarbers }}</div>
+      </div>
+    </div>
+
+    <!-- Últimos turnos -->
+    <div class="p-4 rounded-xl border bg-white space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold">Últimos turnos (hoy)</h2>
+        <span class="text-xs text-neutral-500">{{ data.date }}</span>
+      </div>
+
+      <div *ngIf="data.lastAppointments.length === 0" class="text-sm text-neutral-500">
+        No hay turnos hoy.
+      </div>
+
+      <div class="space-y-2" *ngIf="data.lastAppointments.length > 0">
+        <div
+          class="p-3 rounded-xl border flex items-center justify-between gap-3"
+          *ngFor="let a of data.lastAppointments"
+        >
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold">{{ a.time }}</span>
+              <span class="px-2 py-1 rounded-full text-xs" [ngClass]="badge(a.status)">
+                {{ a.status }}
+              </span>
+            </div>
+
+            <div class="text-sm text-neutral-700 truncate">
+              {{ a.serviceName }} · {{ a.barberName }}
+            </div>
+
+            <div class="text-xs text-neutral-500 truncate">
+              {{ a.clientName }} · {{ a.clientPhone }}
+            </div>
+          </div>
+
+          <div class="text-xs text-neutral-400">#{{ a.id }}</div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

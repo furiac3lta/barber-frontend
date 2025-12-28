@@ -1,48 +1,56 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-
-import { ServicesService, ServiceItemDTO } from '../../../core/services/service';
-import { BookingStateService } from '../booking.state';
+import { BookingStateService } from '../booking-state.service.ts';
+import { BookingApiService } from '../booking-api.service.js';
 
 @Component({
   standalone: true,
-  selector: 'app-booking-services-page',
+  selector: 'app-booking-services',
   imports: [CommonModule],
   templateUrl: './booking-services.page.html',
 })
-export class BookingServicesPage {
-  private servicesService = inject(ServicesService);
-  private router = inject(Router);
-  state = inject(BookingStateService);
+export class BookingServicesPage implements OnInit {
 
-  services: ServiceItemDTO[] = [];
+  services: any[] = [];
   loading = false;
   errorMsg = '';
 
+  constructor(
+    public state: BookingStateService,
+    private api: BookingApiService,
+    private router: Router
+  ) {}
+
   ngOnInit() {
+    if (!this.state.businessId) {
+      this.router.navigate(['/']);
+      return;
+    }
     this.load();
   }
 
   load() {
     this.loading = true;
-    this.errorMsg = '';
 
-    this.servicesService.getByBusiness(this.state.businessId).subscribe({
-      next: (s: ServiceItemDTO[]) => {
-        this.services = s ?? [];
-        this.loading = false;
-      },
-      error: (err: any) => {
-        this.errorMsg = err?.error?.message ?? 'Error cargando servicios';
-        this.loading = false;
-      }
-    });
+    this.api.getServices(this.state.businessId!)
+      .subscribe({
+        next: (res: any[]) => {
+          this.services = res;
+          this.loading = false;
+        },
+        error: () => {
+          this.errorMsg = 'No se pudieron cargar los servicios';
+          this.loading = false;
+        }
+      });
   }
 
-  select(service: ServiceItemDTO) {
+  select(service: any) {
     this.state.serviceId = service.id;
     this.state.serviceName = service.name;
-    this.router.navigate(['/booking/date']);
+    this.state.serviceDuration = service.durationMin;
+    const nextRoute = this.state.barberId ? '/booking/date' : '/booking/barber';
+    this.router.navigate([nextRoute]);
   }
 }

@@ -1,32 +1,31 @@
 <div class="space-y-4">
-  <div class="bg-white rounded-2xl border p-4">
-    <h2 class="text-xl font-bold">Elegí un servicio</h2>
-    <p class="text-sm text-neutral-500">Barbería #{{ state.businessId }}</p>
+
+  <div class="border rounded-xl p-4 bg-white">
+    <h2 class="text-lg font-semibold">Elegí un servicio</h2>
+    <p class="text-sm text-neutral-500">
+      Barbería #{{ state.businessId }}
+    </p>
   </div>
 
-  <div *ngIf="loading" class="text-sm text-neutral-500">Cargando...</div>
+  <div *ngIf="loading" class="text-sm text-neutral-500">
+    Cargando servicios...
+  </div>
 
-  <div *ngIf="errorMsg" class="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl">
+  <div *ngIf="errorMsg" class="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg">
     {{ errorMsg }}
   </div>
 
-  <div class="grid gap-3" *ngIf="!loading">
-    <button
-      *ngFor="let s of services"
-      (click)="select(s)"
-      class="w-full text-left bg-white border rounded-2xl p-4 active:scale-[0.99] transition"
-    >
-      <div class="flex items-center justify-between">
-        <div>
-          <div class="font-semibold text-lg">{{ s.name }}</div>
-          <div class="text-sm text-neutral-500">{{ s.durationMin }} min</div>
-        </div>
-        <div class="text-neutral-400">›</div>
-      </div>
-    </button>
-
-    <div *ngIf="services.length === 0" class="text-sm text-neutral-500">
-      No hay servicios activos.
+  <button
+    *ngFor="let s of services"
+    class="w-full border rounded-xl p-4 bg-white text-left flex justify-between items-center active:bg-neutral-100"
+    (click)="select(s)"
+  >
+    <div>
+      <div class="font-medium">{{ s.name }}</div>
+      <div class="text-sm text-neutral-500">{{ s.durationMin }} min</div>
     </div>
-  </div>
+
+    <span class="text-neutral-400 text-xl">›</span>
+  </button>
+
 </div>

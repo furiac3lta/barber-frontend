@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+// src/app/layout/app-shell.component.ts
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { BookingStateService } from '../features/booking/booking-state.service.ts';
 
 @Component({
   standalone: true,
@@ -16,10 +18,21 @@ import { CommonModule } from '@angular/common';
 
       <!-- Content -->
       <main class="flex-1 p-4">
-        <router-outlet />
+        <router-outlet></router-outlet>
       </main>
 
     </div>
   `
 })
-export class AppShellComponent {}
+export class AppShellComponent {
+
+  private bookingState = inject(BookingStateService);
+
+  constructor() {
+    // ✅ barbería activa (por ahora fija)
+    this.bookingState.businessId = 1;
+
+    // ✅ cliente demo (hasta login cliente)
+    this.bookingState.clientId = 2;
+  }
+}

@@ -5,10 +5,11 @@ import { APP_CONFIG, AppConfig } from '../config/app.config';
 
 export interface CreateAppointmentRequest {
   businessId: number;
+  barberId: number;          // ✅ AGREGADO (no rompe nada)
   serviceId: number;
   clientId: number;
-  date: string; // yyyy-MM-dd
-  time: string; // HH:mm
+  date: string;              // yyyy-MM-dd
+  time: string;              // HH:mm
 }
 
 export interface AppointmentResponse {
@@ -26,6 +27,7 @@ export interface AppointmentResponse {
 
 @Injectable({ providedIn: 'root' })
 export class AppointmentService {
+
   private readonly api: string;
 
   constructor(
@@ -35,25 +37,41 @@ export class AppointmentService {
     this.api = `${config.apiUrl}/appointments`;
   }
 
-  create(payload: CreateAppointmentRequest): Observable<AppointmentResponse> {
+  create(
+    payload: CreateAppointmentRequest
+  ): Observable<AppointmentResponse> {
     return this.http.post<AppointmentResponse>(this.api, payload);
   }
 
-  getAvailableSlots(businessId: number, serviceId: number, date: string): Observable<string[]> {
-    const params = new HttpParams()
-      .set('businessId', businessId.toString())
-      .set('serviceId', serviceId.toString())
-      .set('date', date);
-
-    return this.http.get<string[]>(`${this.api}/slots`, { params });
+  getAvailableSlots(
+    businessId: number,
+    barberId: number,
+    serviceId: number,
+    date: string
+  ): Observable<string[]> {
+    return this.http.get<string[]>(`${this.api}/slots`, {
+      params: {
+        businessId,
+        barberId,
+        serviceId,
+        date
+      }
+    });
   }
 
-  getByDay(businessId: number, date: string): Observable<AppointmentResponse[]> {
+  getByDay(
+    businessId: number,
+    date: string
+  ): Observable<AppointmentResponse[]> {
+
     const params = new HttpParams()
       .set('businessId', businessId.toString())
       .set('date', date);
 
-    return this.http.get<AppointmentResponse[]>(`${this.api}/day`, { params });
+    return this.http.get<AppointmentResponse[]>(
+      `${this.api}/day`,
+      { params }
+    );
   }
 
   cancel(id: number): Observable<void> {
