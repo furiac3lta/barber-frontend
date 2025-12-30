@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { BookingStateService } from '../features/booking/booking-state.service.ts';
+import { AuthStateService } from '../core/auth/auth-state.service';
 
 @Component({
   standalone: true,
@@ -27,12 +28,13 @@ import { BookingStateService } from '../features/booking/booking-state.service.t
 export class AppShellComponent {
 
   private bookingState = inject(BookingStateService);
+  private authState = inject(AuthStateService);
 
   constructor() {
     // ✅ barbería activa (por ahora fija)
     this.bookingState.businessId = 1;
 
     // ✅ cliente demo (hasta login cliente)
-    this.bookingState.clientId = 2;
+    this.bookingState.clientId = this.authState.userId ?? 2;
   }
 }

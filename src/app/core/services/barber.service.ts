@@ -6,6 +6,12 @@ import { Observable } from 'rxjs';
 export interface BarberDTO {
   id: number;
   name: string;
+  active?: boolean;
+}
+
+export interface CreateBarberRequest {
+  businessId: number;
+  name: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -23,5 +29,16 @@ export class BarberService {
   getByBusiness(businessId: number): Observable<BarberDTO[]> {
     const params = new HttpParams().set('businessId', businessId);
     return this.http.get<BarberDTO[]>(this.api, { params });
+  }
+
+  create(payload: CreateBarberRequest): Observable<BarberDTO> {
+    const params = new HttpParams()
+      .set('businessId', payload.businessId)
+      .set('name', payload.name);
+    return this.http.post<BarberDTO>(this.api, null, { params });
+  }
+
+  deactivate(barberId: number): Observable<void> {
+    return this.http.delete<void>(`${this.api}/${barberId}`);
   }
 }

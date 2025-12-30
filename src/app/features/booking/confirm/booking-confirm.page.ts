@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
 import { BookingStateService } from '../booking-state.service.ts';
+import { AuthStateService } from '../../../core/auth/auth-state.service';
 import {
   AppointmentService,
   AppointmentResponse,
@@ -21,6 +22,7 @@ export class BookingConfirmPage implements OnInit {
 
   state = inject(BookingStateService);
   router = inject(Router);
+  authState = inject(AuthStateService);
   private appointmentService = inject(AppointmentService);
 
   loading = false;
@@ -37,9 +39,40 @@ export class BookingConfirmPage implements OnInit {
 
   confirm() {
     if (!this.state.isReadyForConfirm()) return;
+    if (!this.authState.isLoggedIn || !this.authState.userId) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/booking/confirm' } });
+      return;
+    }
+    this.state.clientId = this.authState.userId;
 
     this.loading = true;
     this.errorMsg = '';
+
+    if (!this.state.rescheduleAppointmentId) {
+      const storedId = sessionStorage.getItem('rescheduleAppointmentId');
+      if (storedId) this.state.rescheduleAppointmentId = Number(storedId);
+    }
+
+    if (this.state.rescheduleAppointmentId) {
+      this.appointmentService
+        .reschedule(this.state.rescheduleAppointmentId, {
+          date: this.state.date!,
+          time: this.state.time!
+        })
+        .subscribe({
+          next: (res: AppointmentResponse) => {
+            this.loading = false;
+            this.ok = true;
+            this.appointment = res;
+            this.state.reset();
+          },
+          error: (err) => {
+            this.loading = false;
+            this.errorMsg = err?.error?.message ?? 'Error reprogramando turno';
+          }
+        });
+      return;
+    }
 
     const req: CreateAppointmentRequest = {
       businessId: this.state.businessId!,
@@ -65,6 +98,6 @@ export class BookingConfirmPage implements OnInit {
   }
 
   goHome() {
-    this.router.navigate(['/booking/services']);
+    this.router.navigate(['/my-appointments']);
   }
 }

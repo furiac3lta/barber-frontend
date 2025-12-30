@@ -1,35 +1,73 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
 import { AppointmentService, AppointmentResponse } from '../../core/services/appointment.service';
+import { AuthService } from '../../core/services/auth.service';
+import { AuthStore } from '../../core/auth/auth.store';
+import { BarberService, BarberDTO } from '../../core/services/barber.service';
+import { Router } from '@angular/router';
+import { BookingStateService } from '../../features/booking/booking-state.service.ts';
 
 @Component({
   standalone: true,
   selector: 'app-my-appointments-page',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: 'my-appointments.html',
 })
 export class MyAppointmentsPage {
   private appointmentService = inject(AppointmentService);
+  private auth = inject(AuthService);
+  private store = inject(AuthStore);
+  private barberService = inject(BarberService);
+  private router = inject(Router);
+  private bookingState = inject(BookingStateService);
 
-  phone = '';
   loading = false;
   errorMsg = '';
 
   appointments: AppointmentResponse[] = [];
+  barbers: BarberDTO[] = [];
+  barberMap = new Map<number, string>();
+
+  ngOnInit() {
+    this.loadBarbers();
+    this.load();
+  }
+
+  private loadBarbers() {
+    const businessId = this.store.businessId ?? 1;
+    this.barberService.getByBusiness(businessId).subscribe({
+      next: (res) => {
+        this.barbers = res ?? [];
+        this.barberMap = new Map(this.barbers.map(b => [b.id, b.name]));
+      },
+      error: () => {
+        this.barberMap = new Map();
+      }
+    });
+  }
 
   load() {
-    const p = this.phone.trim();
-    if (!p) return;
-
     this.loading = true;
     this.errorMsg = '';
     this.appointments = [];
 
-    this.appointmentService.getByPhone(p).subscribe({
+    this.auth.me().subscribe({
+      next: (me) => this.loadByPhone(me.phone),
+      error: () => {
+        if (this.store.phone) {
+          this.loadByPhone(this.store.phone);
+          return;
+        }
+        this.errorMsg = 'No se pudo obtener el usuario';
+        this.loading = false;
+      }
+    });
+  }
+
+  private loadByPhone(phone: string) {
+    this.appointmentService.getByPhone(phone).subscribe({
       next: (a: AppointmentResponse[]) => {
-        // opcional: ordenar por fecha/hora
         this.appointments = (a ?? []).sort((x, y) => {
           const dx = `${x.date}T${x.time}`.localeCompare(`${y.date}T${y.time}`);
           return dx;
@@ -41,6 +79,34 @@ export class MyAppointmentsPage {
         this.loading = false;
       }
     });
+  }
+
+  barberLabel(a: AppointmentResponse): string {
+    if (a.barberName) return a.barberName;
+    if (a.barberId && this.barberMap.has(a.barberId)) {
+      return this.barberMap.get(a.barberId)!;
+    }
+    return 'Barbero';
+  }
+
+  reprogram(a: AppointmentResponse) {
+    this.bookingState.serviceId = a.serviceId;
+    this.bookingState.serviceName = a.serviceName;
+    this.bookingState.serviceDuration = a.serviceDurationMin;
+    if (a.barberId) {
+      this.bookingState.barberId = a.barberId;
+      this.bookingState.barberName = this.barberLabel(a);
+    } else {
+      this.bookingState.barberId = undefined;
+      this.bookingState.barberName = undefined;
+    }
+    this.bookingState.date = undefined;
+    this.bookingState.time = undefined;
+    this.bookingState.rescheduleAppointmentId = a.id;
+    sessionStorage.setItem('rescheduleAppointmentId', String(a.id));
+
+    const nextRoute = this.bookingState.barberId ? '/booking/date' : '/booking/barber';
+    this.router.navigate([nextRoute]);
   }
 
   cancel(id: number) {

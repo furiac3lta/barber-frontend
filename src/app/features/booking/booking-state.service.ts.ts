@@ -17,6 +17,7 @@ export class BookingStateService {
 
   date?: string;
   time?: string;
+  rescheduleAppointmentId?: number;
 
   // ======================
   // VALIDACIONES DE FLUJO
@@ -49,5 +50,7 @@ export class BookingStateService {
     this.barberName = undefined;
     this.date = undefined;
     this.time = undefined;
+    this.rescheduleAppointmentId = undefined;
+    sessionStorage.removeItem('rescheduleAppointmentId');
   }
 }

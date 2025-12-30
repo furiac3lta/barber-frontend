@@ -32,11 +32,28 @@ export class AuthService {
 
   login(payload: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.api}/login`, payload).pipe(
-      tap((res) => this.store.setSession(res.token, res.role, res.businessId))
+      tap((res) => {
+        const decoded = this.decodeToken(res.token);
+        const role = decoded?.role ?? res.role;
+        const userId = decoded?.userId ?? res.userId;
+        this.store.setSession(res.token, role, res.businessId, userId);
+      })
     );
   }
 
   logout() {
     this.store.clear();
+  }
+
+  private decodeToken(token: string): { userId?: number; role?: Role } | null {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    try {
+      const payload = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const decoded = atob(payload);
+      return JSON.parse(decoded) as { userId?: number; role?: Role };
+    } catch {
+      return null;
+    }
   }
 }

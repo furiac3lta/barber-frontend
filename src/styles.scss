@@ -1,0 +1,118 @@
+.admin-calendar .fc .fc-toolbar {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-calendar .fc .fc-toolbar-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.admin-calendar .fc .fc-button {
+  background: #1f2937;
+  border: 0;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  text-transform: lowercase;
+}
+
+.admin-calendar .fc .fc-button:hover,
+.admin-calendar .fc .fc-button:focus {
+  background: #111827;
+}
+
+.admin-calendar .fc .fc-button-primary:disabled {
+  background: #9ca3af;
+}
+
+.admin-calendar .fc .fc-button-group {
+  gap: 0.25rem;
+}
+
+.admin-calendar .fc .fc-button-group > .fc-button {
+  margin: 0;
+}
+
+.admin-calendar .fc .fc-daygrid-event {
+  border: 0;
+  border-radius: 6px;
+  padding: 2px 4px;
+}
+
+.admin-calendar .fc .fc-daygrid-event .fc-event-title {
+  white-space: normal;
+}
+
+.admin-calendar .fc .fc-timegrid-event {
+  border: 0;
+  border-radius: 6px;
+}
+
+.admin-calendar .fc .fc-timegrid-event .fc-event-main {
+  padding: 2px 4px;
+}
+
+.admin-calendar .fc .fc-daygrid-day-events {
+  margin: 2px 0;
+}
+
+.admin-calendar .fc {
+  --fc-border-color: #e5e7eb;
+  --fc-page-bg-color: #ffffff;
+}
+
+.admin-calendar .fc .fc-scrollgrid {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.admin-calendar .fc .fc-col-header-cell-cushion {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #374151;
+  padding: 6px 0;
+}
+
+.admin-calendar .fc .fc-daygrid-day-number {
+  font-size: 0.75rem;
+  color: #6b7280;
+  padding: 6px;
+}
+
+.admin-calendar .fc .fc-timegrid-slot {
+  height: 2.6rem;
+}
+
+.admin-calendar .fc .fc-timegrid-axis-cushion {
+  font-size: 0.65rem;
+  color: #6b7280;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+}
+
+.admin-calendar .fc .fc-timegrid-col-frame {
+  min-width: 6.5rem;
+}
+
+.admin-calendar .fc .fc-timegrid-axis {
+  width: 2.75rem;
+}
+
+.admin-calendar .fc .fc-day-today {
+  background: #f8fafc;
+}
+
+.admin-calendar .fc .fc-event {
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+
+.admin-calendar .fc .fc-event-main {
+  padding: 2px 6px;
+}
+
+.admin-calendar .fc .fc-daygrid-event-harness {
+  margin-bottom: 4px;
+}

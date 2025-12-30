@@ -22,7 +22,10 @@
   >
     <div>
       <div class="font-medium">{{ s.name }}</div>
-      <div class="text-sm text-neutral-500">{{ s.durationMin }} min</div>
+      <div class="text-sm text-neutral-500">
+        {{ s.durationMin }} min
+        <span *ngIf="s.price != null">· {{ s.price | currency:'ARS':'symbol':'1.0-0' }}</span>
+      </div>
     </div>
 
     <span class="text-neutral-400 text-xl">›</span>

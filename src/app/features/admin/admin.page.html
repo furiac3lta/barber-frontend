@@ -1,0 +1,155 @@
+<div class="space-y-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold">Admin</h1>
+    <button class="px-3 py-2 rounded-lg border" (click)="loadDay()" [disabled]="loadingDay">
+      Recargar agenda
+    </button>
+  </div>
+
+  <!-- Agenda diaria -->
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Agenda diaria</h2>
+      <input type="date" class="border rounded-lg px-2 py-1 text-sm" [(ngModel)]="date" (change)="loadDay()" />
+    </div>
+
+    <div *ngIf="loadingDay" class="text-sm text-neutral-500">Cargando agenda...</div>
+    <div *ngIf="errorDay" class="text-sm text-red-600">{{ errorDay }}</div>
+
+    <div *ngIf="!loadingDay && dayAppointments.length === 0" class="text-sm text-neutral-500">
+      No hay turnos para este día.
+    </div>
+
+    <div class="space-y-2" *ngIf="dayAppointments.length > 0">
+      <div
+        class="p-3 rounded-xl border flex items-start justify-between gap-3"
+        *ngFor="let a of dayAppointments"
+      >
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold">{{ a.time }}</span>
+            <span class="px-2 py-1 rounded-full text-xs" [ngClass]="badge(a.status)">
+              {{ a.status }}
+            </span>
+          </div>
+          <div class="text-sm text-neutral-700 truncate">
+            {{ a.serviceName }} · {{ a.barberName || 'Barbero' }}
+          </div>
+          <div class="text-xs text-neutral-500 truncate">
+            {{ a.clientName }} · {{ a.clientPhone }}
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <button
+            *ngIf="a.status === 'RESERVED'"
+            class="px-3 py-1 rounded-lg border text-xs"
+            (click)="attend(a.id)"
+          >
+            Atendido
+          </button>
+          <button
+            *ngIf="a.status === 'RESERVED'"
+            class="px-3 py-1 rounded-lg border border-red-200 text-red-700 text-xs"
+            (click)="cancel(a.id)"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Turnos por barbero -->
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Turnos por barbero</h2>
+      <select class="border rounded-lg px-2 py-1 text-sm" [(ngModel)]="selectedBarberId">
+        <option [ngValue]="null">Elegir barbero</option>
+        <option *ngFor="let b of barbers" [ngValue]="b.id">{{ b.name }}</option>
+      </select>
+    </div>
+
+    <div *ngIf="selectedBarberId && appointmentsByBarber.length === 0" class="text-sm text-neutral-500">
+      No hay turnos para ese barbero.
+    </div>
+
+    <div class="space-y-2" *ngIf="appointmentsByBarber.length > 0">
+      <div class="p-3 rounded-xl border" *ngFor="let a of appointmentsByBarber">
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-semibold">{{ a.time }}</div>
+          <span class="px-2 py-1 rounded-full text-xs" [ngClass]="badge(a.status)">{{ a.status }}</span>
+        </div>
+        <div class="text-sm text-neutral-700">{{ a.serviceName }}</div>
+        <div class="text-xs text-neutral-500">{{ a.clientName }} · {{ a.clientPhone }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Servicios -->
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <h2 class="font-semibold">Servicios</h2>
+
+    <div class="grid grid-cols-2 gap-2">
+      <input
+        class="border rounded-lg p-2"
+        placeholder="Nombre"
+        [(ngModel)]="serviceName"
+      />
+      <input
+        class="border rounded-lg p-2"
+        placeholder="Duración (min)"
+        type="number"
+        [(ngModel)]="serviceDurationMin"
+      />
+    </div>
+
+    <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="createService()" [disabled]="loadingServices">
+      {{ loadingServices ? 'Guardando...' : 'Agregar servicio' }}
+    </button>
+
+    <div *ngIf="errorServices" class="text-sm text-red-600">{{ errorServices }}</div>
+
+    <div *ngIf="services.length === 0" class="text-sm text-neutral-500">No hay servicios.</div>
+
+    <div class="space-y-2" *ngIf="services.length > 0">
+      <div class="p-3 rounded-xl border flex items-center justify-between" *ngFor="let s of services">
+        <div>
+          <div class="text-sm font-semibold">{{ s.name }}</div>
+          <div class="text-xs text-neutral-500">{{ s.durationMin }} min</div>
+        </div>
+        <button class="px-3 py-1 rounded-lg border text-xs" (click)="deactivateService(s.id)">
+          Desactivar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barberos -->
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <h2 class="font-semibold">Barberos</h2>
+
+    <input
+      class="border rounded-lg p-2 w-full"
+      placeholder="Nombre"
+      [(ngModel)]="barberName"
+    />
+
+    <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="createBarber()" [disabled]="loadingBarbers">
+      {{ loadingBarbers ? 'Guardando...' : 'Agregar barbero' }}
+    </button>
+
+    <div *ngIf="errorBarbers" class="text-sm text-red-600">{{ errorBarbers }}</div>
+
+    <div *ngIf="barbers.length === 0" class="text-sm text-neutral-500">No hay barberos.</div>
+
+    <div class="space-y-2" *ngIf="barbers.length > 0">
+      <div class="p-3 rounded-xl border flex items-center justify-between" *ngFor="let b of barbers">
+        <div class="text-sm font-semibold">{{ b.name }}</div>
+        <button class="px-3 py-1 rounded-lg border text-xs" (click)="deactivateBarber(b.id)">
+          Desactivar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
