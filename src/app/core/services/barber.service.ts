@@ -7,6 +7,7 @@ export interface BarberDTO {
   id: number;
   name: string;
   active?: boolean;
+  serviceIds?: number[];
 }
 
 export interface CreateBarberRequest {
@@ -26,8 +27,14 @@ export class BarberService {
     this.api = `${config.apiUrl}/barbers`;
   }
 
-  getByBusiness(businessId: number): Observable<BarberDTO[]> {
-    const params = new HttpParams().set('businessId', businessId);
+  getByBusiness(
+    businessId: number,
+    serviceId?: number,
+    includeInactive?: boolean
+  ): Observable<BarberDTO[]> {
+    let params = new HttpParams().set('businessId', businessId);
+    if (serviceId != null) params = params.set('serviceId', serviceId);
+    if (includeInactive) params = params.set('includeInactive', 'true');
     return this.http.get<BarberDTO[]>(this.api, { params });
   }
 
@@ -40,5 +47,17 @@ export class BarberService {
 
   deactivate(barberId: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/${barberId}`);
+  }
+
+  activate(barberId: number): Observable<BarberDTO> {
+    return this.http.put<BarberDTO>(`${this.api}/${barberId}/activate`, {});
+  }
+
+  update(barberId: number, name: string): Observable<BarberDTO> {
+    return this.http.put<BarberDTO>(`${this.api}/${barberId}`, { name });
+  }
+
+  setServices(barberId: number, serviceIds: number[]): Observable<BarberDTO> {
+    return this.http.put<BarberDTO>(`${this.api}/${barberId}/services`, { serviceIds });
   }
 }

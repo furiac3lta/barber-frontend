@@ -1,9 +1,9 @@
 <div class="space-y-4">
 
-  <h2 class="text-xl font-bold">Elegí tu barbero</h2>
+  <h2 class="text-xl font-bold">Elegí un profesional</h2>
 
   <div *ngIf="loading" class="text-sm text-neutral-500">
-    Cargando barberos...
+    Cargando profesionales...
   </div>
 
   <div *ngIf="error" class="bg-red-50 border border-red-200 p-3 rounded">
@@ -16,13 +16,13 @@
       class="w-full p-4 border rounded-xl text-left hover:bg-neutral-100"
       (click)="select(b)"
     >
-      ✂️ {{ b.name }}
+      {{ b.name }}
     </button>
   </div>
 
   <div *ngIf="!loading && barbers.length === 0"
        class="text-sm text-neutral-500">
-    No hay barberos disponibles.
+    No hay profesionales disponibles.
   </div>
 
 </div>

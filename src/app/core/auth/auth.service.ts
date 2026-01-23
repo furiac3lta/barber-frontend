@@ -5,7 +5,7 @@ import { Observable, tap } from 'rxjs';
 import { AuthStore, Role } from './auth.store';
 
 export interface LoginRequest {
-  phone: string;
+  email: string;
   password: string;
 }
 
@@ -15,6 +15,7 @@ export interface LoginResponse {
   businessId: number | null;
   role: Role;
   name: string;
+  email: string;
   phone: string;
 }
 
@@ -36,7 +37,7 @@ export class AuthService {
         const decoded = this.decodeToken(res.token);
         const role = decoded?.role ?? res.role;
         const userId = decoded?.userId ?? res.userId;
-        this.store.setSession(res.token, role, res.businessId, userId);
+        this.store.setSession(res.token, role, res.businessId, userId, res.name, res.email, res.phone);
       })
     );
   }

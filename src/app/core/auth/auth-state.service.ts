@@ -19,6 +19,22 @@ export class AuthStateService {
     return this.store.role;
   }
 
+  get businessId(): number | null {
+    return this.store.businessId;
+  }
+
+  get phone(): string | null {
+    return this.store.phone;
+  }
+
+  get name(): string | null {
+    return this.store.name;
+  }
+
+  get email(): string | null {
+    return this.store.email;
+  }
+
   logout() {
     this.store.clear();
     this.router.navigate(['/login']);

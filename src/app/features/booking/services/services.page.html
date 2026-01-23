@@ -1,7 +1,7 @@
 <div class="page">
   <header class="header">
     <h1>Servicios</h1>
-    <p>Barbería #{{ businessId }}</p>
+    <p>Negocio #{{ businessId }}</p>
   </header>
 
   <section class="card">
@@ -9,12 +9,17 @@
 
     <label>
       Nombre
-      <input [(ngModel)]="name" placeholder="Ej: Corte" />
+      <input [(ngModel)]="name" placeholder="Ej: Consulta" />
     </label>
 
     <label>
       Duración (min)
       <input type="number" [(ngModel)]="durationMin" />
+    </label>
+
+    <label>
+      Precio ($)
+      <input type="number" min="1" [(ngModel)]="price" />
     </label>
 
     <button (click)="create()" [disabled]="loading">Crear</button>
@@ -34,10 +39,12 @@
       <div class="item" *ngFor="let s of services">
         <div class="info">
           <div class="title">{{ s.name }}</div>
-          <div class="sub">{{ s.durationMin }} min</div>
+          <div class="sub">{{ s.durationMin }} min · ${{ s.price }}</div>
         </div>
 
-        <button class="danger" (click)="deactivate(s.id)">Desactivar</button>
+        <button class="danger" (click)="deactivate(s.id)">
+          {{ s.active ? 'Desactivar' : 'Activar' }}
+        </button>
       </div>
 
       <p *ngIf="services.length === 0">No hay servicios.</p>

@@ -1,9 +1,14 @@
 <div class="space-y-4">
-  <div class="flex items-center justify-between">
-    <h1 class="text-xl font-bold">Admin</h1>
-    <button class="px-3 py-2 rounded-lg border" (click)="loadDay()" [disabled]="loadingDay">
-      Recargar agenda
-    </button>
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="text-xl font-bold">Panel</h1>
+    <div class="flex items-center gap-2">
+      <a *ngIf="authState.role === 'SUPER_ADMIN'" class="px-3 py-2 rounded-lg border" routerLink="/admin/business">
+        Negocios
+      </a>
+      <button class="px-3 py-2 rounded-lg border" (click)="loadDay()" [disabled]="loadingDay">
+        Recargar agenda
+      </button>
+    </div>
   </div>
 
   <!-- Agenda diaria -->
@@ -17,15 +22,20 @@
     <div *ngIf="errorDay" class="text-sm text-red-600">{{ errorDay }}</div>
 
     <div *ngIf="!loadingDay && dayAppointments.length === 0" class="text-sm text-neutral-500">
-      No hay turnos para este día.
+      No hay reservas para este día.
     </div>
 
     <div class="space-y-2" *ngIf="dayAppointments.length > 0">
       <div
-        class="p-3 rounded-xl border flex items-start justify-between gap-3"
+        class="p-3 rounded-xl border card-row gap-3"
         *ngFor="let a of dayAppointments"
+        [class.ring-2]="selectedAppointmentId === a.id"
+        [class.ring-neutral-900]="selectedAppointmentId === a.id"
+        [class.ring-offset-2]="selectedAppointmentId === a.id"
+        [class.admin-selected-card]="selectedAppointmentId === a.id"
+        id="appt-{{ a.id }}"
       >
-        <div class="min-w-0">
+        <div class="card-meta">
           <div class="flex items-center gap-2">
             <span class="text-sm font-semibold">{{ a.time }}</span>
             <span class="px-2 py-1 rounded-full text-xs" [ngClass]="badge(a.status)">
@@ -33,7 +43,7 @@
             </span>
           </div>
           <div class="text-sm text-neutral-700 truncate">
-            {{ a.serviceName }} · {{ a.barberName || 'Barbero' }}
+            {{ a.serviceName }} · {{ a.barberName || 'Profesional' }}
           </div>
           <div class="text-xs text-neutral-500 truncate">
             {{ a.clientName }} · {{ a.clientPhone }}
@@ -60,18 +70,114 @@
     </div>
   </div>
 
-  <!-- Turnos por barbero -->
+  <!-- Agenda semanal -->
   <div class="bg-white border rounded-2xl p-4 space-y-3">
     <div class="flex items-center justify-between">
-      <h2 class="font-semibold">Turnos por barbero</h2>
+      <h2 class="font-semibold">Agenda semanal</h2>
+      <button class="px-3 py-2 rounded-lg border" (click)="saveAvailability()" [disabled]="availabilitySaving">
+        {{ availabilitySaving ? 'Guardando...' : 'Guardar horarios' }}
+      </button>
+    </div>
+
+    <div *ngIf="availabilityLoading" class="text-sm text-neutral-500">Cargando horarios...</div>
+    <div *ngIf="availabilityError" class="text-sm text-red-600">{{ availabilityError }}</div>
+
+    <div class="space-y-2" *ngIf="!availabilityLoading">
+      <div class="p-3 rounded-xl border space-y-2" *ngFor="let d of availabilityDays">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-medium">{{ d.label }}</div>
+          <label class="flex items-center gap-2 text-xs text-neutral-600">
+            <input type="checkbox" [(ngModel)]="availabilityForm[d.key].split" />
+            Doble turno
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-2 items-center">
+          <div class="text-xs text-neutral-500">Mañana</div>
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].start" />
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].end" />
+        </div>
+        <div class="grid grid-cols-3 gap-2 items-center" *ngIf="availabilityForm[d.key].split">
+          <div class="text-xs text-neutral-500">Tarde</div>
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].start2" />
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].end2" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Días excepcionales -->
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Días excepcionales</h2>
+      <button class="px-3 py-2 rounded-lg border" (click)="saveException()" [disabled]="exceptionSaving">
+        {{ exceptionSaving ? 'Guardando...' : 'Guardar excepción' }}
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+      <input class="border rounded-lg p-2 w-full" type="date" [(ngModel)]="exceptionDate" (change)="loadException()" />
+      <label class="flex items-center gap-2 text-sm text-neutral-600">
+        <input type="checkbox" [(ngModel)]="exceptionClosed" />
+        Cerrado
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2" *ngIf="!exceptionClosed">
+      <input class="border rounded-lg p-2 w-full" type="time" [(ngModel)]="exceptionStart" />
+      <input class="border rounded-lg p-2 w-full" type="time" [(ngModel)]="exceptionEnd" />
+    </div>
+
+    <div class="flex gap-2">
+      <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg"
+              (click)="saveException()" [disabled]="exceptionSaving">
+        {{ exceptionSaving ? 'Guardando...' : 'Guardar excepción' }}
+      </button>
+      <button class="flex-1 border py-2 rounded-lg"
+              (click)="deleteException()" [disabled]="exceptionSaving || !exceptionDate">
+        Borrar
+      </button>
+    </div>
+
+    <div *ngIf="exceptionError" class="text-sm text-red-600">{{ exceptionError }}</div>
+
+    <div class="pt-2">
+      <div class="text-xs text-neutral-500 mb-2">Excepciones recientes</div>
+      <div *ngIf="recentExceptions.length === 0" class="text-xs text-neutral-500">
+        No hay excepciones cargadas.
+      </div>
+      <div class="space-y-2" *ngIf="recentExceptions.length > 0">
+        <div class="p-2 rounded-lg border text-xs flex items-center justify-between gap-2" *ngFor="let ex of recentExceptions">
+          <div class="min-w-0">
+            <div class="font-medium">{{ ex.date | date:'dd/MM/yyyy' }}</div>
+            <div class="text-neutral-500">
+              {{ ex.closed ? 'Cerrado' : (ex.startTime + ' - ' + ex.endTime) }}
+            </div>
+          </div>
+          <button class="px-2 py-1 rounded border"
+                  (click)="selectException(ex)">
+            Ver
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reservas por profesional -->
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Reservas por profesional</h2>
       <select class="border rounded-lg px-2 py-1 text-sm" [(ngModel)]="selectedBarberId">
-        <option [ngValue]="null">Elegir barbero</option>
+        <option [ngValue]="null">Elegir profesional</option>
         <option *ngFor="let b of barbers" [ngValue]="b.id">{{ b.name }}</option>
       </select>
     </div>
 
     <div *ngIf="selectedBarberId && appointmentsByBarber.length === 0" class="text-sm text-neutral-500">
-      No hay turnos para ese barbero.
+      No hay reservas para ese profesional.
     </div>
 
     <div class="space-y-2" *ngIf="appointmentsByBarber.length > 0">
@@ -104,6 +210,14 @@
       />
     </div>
 
+    <input
+      class="border rounded-lg p-2 w-full"
+      placeholder="Precio ($)"
+      type="number"
+      min="1"
+      [(ngModel)]="servicePrice"
+    />
+
     <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="createService()" [disabled]="loadingServices">
       {{ loadingServices ? 'Guardando...' : 'Agregar servicio' }}
     </button>
@@ -113,21 +227,45 @@
     <div *ngIf="services.length === 0" class="text-sm text-neutral-500">No hay servicios.</div>
 
     <div class="space-y-2" *ngIf="services.length > 0">
-      <div class="p-3 rounded-xl border flex items-center justify-between" *ngFor="let s of services">
-        <div>
-          <div class="text-sm font-semibold">{{ s.name }}</div>
-          <div class="text-xs text-neutral-500">{{ s.durationMin }} min</div>
+      <div class="p-3 rounded-xl border space-y-3" *ngFor="let s of services">
+        <div class="card-row gap-3">
+          <div class="card-meta">
+            <div class="text-sm font-semibold">{{ s.name }}</div>
+            <div class="text-xs text-neutral-500">
+              {{ s.durationMin }} min · ${{ s.price }}
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="px-3 py-1 rounded-lg border text-xs" (click)="startEdit(s)">
+              Editar
+            </button>
+            <button class="px-3 py-1 rounded-lg border text-xs" (click)="deactivateService(s.id)">
+              {{ s.active ? 'Desactivar' : 'Activar' }}
+            </button>
+          </div>
         </div>
-        <button class="px-3 py-1 rounded-lg border text-xs" (click)="deactivateService(s.id)">
-          Desactivar
-        </button>
+
+        <div class="space-y-2" *ngIf="editingServiceId === s.id">
+          <input class="border rounded-lg p-2 w-full" [(ngModel)]="editName" placeholder="Nombre" />
+          <div class="grid grid-cols-2 gap-2">
+            <input class="border rounded-lg p-2" type="number" min="1" [(ngModel)]="editDurationMin" placeholder="Duración (min)" />
+            <input class="border rounded-lg p-2" type="number" min="1" [(ngModel)]="editPrice" placeholder="Precio ($)" />
+          </div>
+          <div class="flex gap-2">
+            <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg" (click)="saveEdit(s.id)">
+              Guardar
+            </button>
+            <button class="flex-1 border py-2 rounded-lg" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Barberos -->
+  <!-- Profesionales -->
   <div class="bg-white border rounded-2xl p-4 space-y-3">
-    <h2 class="font-semibold">Barberos</h2>
+    <h2 class="font-semibold">Profesionales</h2>
 
     <input
       class="border rounded-lg p-2 w-full"
@@ -136,19 +274,47 @@
     />
 
     <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="createBarber()" [disabled]="loadingBarbers">
-      {{ loadingBarbers ? 'Guardando...' : 'Agregar barbero' }}
+      {{ loadingBarbers ? 'Guardando...' : 'Agregar profesional' }}
     </button>
 
     <div *ngIf="errorBarbers" class="text-sm text-red-600">{{ errorBarbers }}</div>
 
-    <div *ngIf="barbers.length === 0" class="text-sm text-neutral-500">No hay barberos.</div>
+    <div *ngIf="barbers.length === 0" class="text-sm text-neutral-500">No hay profesionales.</div>
 
     <div class="space-y-2" *ngIf="barbers.length > 0">
-      <div class="p-3 rounded-xl border flex items-center justify-between" *ngFor="let b of barbers">
-        <div class="text-sm font-semibold">{{ b.name }}</div>
-        <button class="px-3 py-1 rounded-lg border text-xs" (click)="deactivateBarber(b.id)">
-          Desactivar
-        </button>
+      <div class="p-3 rounded-xl border space-y-3" *ngFor="let b of barbers">
+        <div class="card-row gap-3">
+          <div class="card-meta">
+            <div class="text-sm font-semibold">{{ b.name }}</div>
+          </div>
+          <div class="card-actions">
+            <button class="px-3 py-1 rounded-lg border text-xs" (click)="startServicesAssign(b)">
+              Servicios
+            </button>
+            <button class="px-3 py-1 rounded-lg border text-xs" (click)="deactivateBarber(b.id)">
+              Desactivar
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2" *ngIf="editingBarberServicesId === b.id">
+          <div class="text-xs text-neutral-500">Servicios asignados</div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 text-sm" *ngFor="let s of services">
+              <input type="checkbox" [checked]="selectedServiceIds.includes(s.id)" (change)="toggleService(s.id)" />
+              {{ s.name }}
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg"
+                    (click)="saveBarberServices(b.id)" [disabled]="loadingBarbers">
+              Guardar
+            </button>
+            <button class="flex-1 border py-2 rounded-lg" (click)="editingBarberServicesId = null">
+              Cancelar
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -9,12 +9,15 @@
   <!-- IMPORTANTE: NO usamos showPicker() para evitar bugs Firefox -->
   <div class="bg-white rounded-2xl border p-4 space-y-3">
     <label class="text-sm text-neutral-600">Fecha</label>
-    <input
-      type="date"
-      [value]="state.date"
-      (change)="onDateChange($event)"
-      class="w-full p-3 border rounded-xl text-lg bg-white"
-    />
+    <p-datepicker
+      [(ngModel)]="dateModel"
+      (ngModelChange)="onDateSelect($event)"
+      [inline]="true"
+      [showButtonBar]="false"
+      dateFormat="yy-mm-dd"
+      styleClass="w-full"
+      panelStyleClass="w-full"
+    ></p-datepicker>
 
     <button
       class="w-full bg-neutral-900 text-white py-3 rounded-xl text-lg disabled:opacity-50"

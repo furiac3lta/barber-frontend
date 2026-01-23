@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 export class BookingStateService {
 
   // 🔒 fijos
-  businessId = 1;
+  businessId: number | null = null;
   clientId = 1;
 
   // 🔁 flujo

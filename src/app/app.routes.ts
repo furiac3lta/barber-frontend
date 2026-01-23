@@ -9,6 +9,18 @@ export const routes: Routes = [
     component: AppShellComponent,
     children: [
       {
+        path: 'business',
+        loadComponent: () => import('./features/business/business-list.page')
+          .then(m => m.BusinessListPage)
+      },
+      {
+        path: 'super-admin',
+        canActivate: [AuthGuard, RoleGuard],
+        data: { roles: ['SUPER_ADMIN'] },
+        loadComponent: () => import('./features/super-admin/super-admin.page')
+          .then(m => m.SuperAdminPage)
+      },
+      {
         path: 'booking/services',
         loadComponent: () => import('./features/booking/services/booking-services.page').then(m => m.BookingServicesPage)
       },
@@ -30,7 +42,7 @@ export const routes: Routes = [
         path: 'booking/confirm',
         loadComponent: () => import('./features/booking/confirm/booking-confirm.page').then(m => m.BookingConfirmPage)
       },
-      { path: '', redirectTo: 'booking/services', pathMatch: 'full' },
+      { path: '', redirectTo: 'business', pathMatch: 'full' },
     ],
   },
 
@@ -39,19 +51,26 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN'] },
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () => import('./features/admin/admin.page').then(m => m.AdminPage)
+  },
+  {
+    path: 'admin/business',
+    canActivate: [AuthGuard, RoleGuard],
+    data: { roles: ['SUPER_ADMIN'] },
+    loadComponent: () => import('./features/admin/business/admin-business.page')
+      .then(m => m.AdminBusinessPage)
   },
   {
     path: 'admin/calendar',
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN'] },
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () => import('./features/admin/calendar/admin-calendar.page').then(m => m.AdminCalendarPage)
   },
   {
     path: 'admin/dashboard',
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN'] },
+    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
     loadComponent: () => import('./features/admin/dashboard/admin-dashboard.page').then(m => m.AdminDashboardPage)
   },
 

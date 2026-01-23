@@ -1,0 +1,348 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold">Panel Super Admin</h1>
+    <button class="px-3 py-2 rounded-lg border" (click)="loadBusinesses()" [disabled]="loadingBusinesses">
+      Recargar
+    </button>
+  </div>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Nuevo negocio</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <input class="border rounded-lg p-2 w-full" placeholder="Nombre" [(ngModel)]="name" />
+      <input class="border rounded-lg p-2 w-full" placeholder="Teléfono" [(ngModel)]="phone" />
+      <input class="border rounded-lg p-2 w-full" placeholder="Dirección (opcional)" [(ngModel)]="address" />
+
+      <button class="w-full bg-neutral-900 text-white py-2 rounded-lg"
+              (click)="createBusiness()" [disabled]="creatingBusiness">
+        {{ creatingBusiness ? 'Guardando...' : 'Crear negocio' }}
+      </button>
+
+      <div *ngIf="createBusinessError" class="text-sm text-red-600">{{ createBusinessError }}</div>
+    </div>
+  </details>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Negocios</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <div *ngIf="loadingBusinesses" class="text-sm text-neutral-500">Cargando negocios...</div>
+      <div *ngIf="businessError" class="text-sm text-red-600">{{ businessError }}</div>
+
+      <div *ngIf="!loadingBusinesses && businesses.length === 0" class="text-sm text-neutral-500">
+        No hay negocios registrados.
+      </div>
+
+      <div class="space-y-2" *ngIf="businesses.length > 0">
+        <div class="p-3 rounded-xl border space-y-3" *ngFor="let b of businesses">
+          <div class="card-row gap-3">
+            <div class="card-meta">
+              <div class="text-sm font-semibold">{{ b.name }}</div>
+              <div class="text-xs text-neutral-500">{{ b.phone }}</div>
+              <div class="text-xs text-neutral-500" *ngIf="b.address">{{ b.address }}</div>
+              <div class="text-xs" [class.text-emerald-600]="b.active" [class.text-red-600]="b.active === false">
+                {{ b.active === false ? 'Inactiva' : 'Activa' }}
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="px-3 py-1 rounded-lg border text-xs" (click)="manageBusinessServices(b)">
+                Servicios
+              </button>
+              <button class="px-3 py-1 rounded-lg border text-xs" (click)="startEdit(b)">
+                Editar
+              </button>
+              <button class="px-3 py-1 rounded-lg border text-xs"
+                      *ngIf="b.active !== false"
+                      (click)="deactivateBusiness(b.id)">
+                Desactivar
+              </button>
+              <button class="px-3 py-1 rounded-lg border text-xs"
+                      *ngIf="b.active === false"
+                      (click)="activateBusiness(b.id)">
+                Activar
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2" *ngIf="editingBusinessId === b.id">
+            <input class="border rounded-lg p-2 w-full" [(ngModel)]="editName" placeholder="Nombre" />
+            <input class="border rounded-lg p-2 w-full" [(ngModel)]="editPhone" placeholder="Teléfono" />
+            <input class="border rounded-lg p-2 w-full" [(ngModel)]="editAddress" placeholder="Dirección (opcional)" />
+            <div class="flex gap-2">
+              <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg"
+                      (click)="saveEdit(b.id)" [disabled]="editingBusiness">
+                Guardar
+              </button>
+              <button class="flex-1 border py-2 rounded-lg" (click)="cancelEdit()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Agenda semanal</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-neutral-500">Configurar horarios por negocio</div>
+        <button class="px-3 py-2 rounded-lg border" (click)="saveAvailability()" [disabled]="availabilitySaving">
+          {{ availabilitySaving ? 'Guardando...' : 'Guardar horarios' }}
+        </button>
+      </div>
+
+      <select class="border rounded-lg p-2 w-full" [(ngModel)]="availabilityBusinessId" (change)="loadAvailability()">
+        <option [ngValue]="null">Elegir negocio</option>
+        <option *ngFor="let b of businesses" [ngValue]="b.id">{{ b.name }}</option>
+      </select>
+
+      <div *ngIf="availabilityLoading" class="text-sm text-neutral-500">Cargando horarios...</div>
+      <div *ngIf="availabilityError" class="text-sm text-red-600">{{ availabilityError }}</div>
+
+      <div class="space-y-2" *ngIf="!availabilityLoading">
+        <div class="p-3 rounded-xl border space-y-2" *ngFor="let d of availabilityDays">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm font-medium">{{ d.label }}</div>
+            <label class="flex items-center gap-2 text-xs text-neutral-600">
+              <input type="checkbox" [(ngModel)]="availabilityForm[d.key].split" />
+              Doble turno
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-2 items-center">
+            <div class="text-xs text-neutral-500">Mañana</div>
+            <input class="border rounded-lg p-2 text-sm" type="time"
+                   [(ngModel)]="availabilityForm[d.key].start" />
+            <input class="border rounded-lg p-2 text-sm" type="time"
+                   [(ngModel)]="availabilityForm[d.key].end" />
+          </div>
+          <div class="grid grid-cols-3 gap-2 items-center" *ngIf="availabilityForm[d.key].split">
+            <div class="text-xs text-neutral-500">Tarde</div>
+            <input class="border rounded-lg p-2 text-sm" type="time"
+                   [(ngModel)]="availabilityForm[d.key].start2" />
+            <input class="border rounded-lg p-2 text-sm" type="time"
+                   [(ngModel)]="availabilityForm[d.key].end2" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Días excepcionales</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <select class="border rounded-lg p-2 w-full" [(ngModel)]="availabilityBusinessId" (change)="loadAvailability()">
+        <option [ngValue]="null">Elegir negocio</option>
+        <option *ngFor="let b of businesses" [ngValue]="b.id">{{ b.name }}</option>
+      </select>
+
+      <div class="grid grid-cols-2 gap-2">
+        <input class="border rounded-lg p-2 w-full" type="date" [(ngModel)]="exceptionDate" (change)="loadException()" />
+        <label class="flex items-center gap-2 text-sm text-neutral-600">
+          <input type="checkbox" [(ngModel)]="exceptionClosed" />
+          Cerrado
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2" *ngIf="!exceptionClosed">
+        <input class="border rounded-lg p-2 w-full" type="time" [(ngModel)]="exceptionStart" />
+        <input class="border rounded-lg p-2 w-full" type="time" [(ngModel)]="exceptionEnd" />
+      </div>
+
+      <div class="flex gap-2">
+        <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg"
+                (click)="saveException()" [disabled]="exceptionSaving">
+          {{ exceptionSaving ? 'Guardando...' : 'Guardar excepción' }}
+        </button>
+        <button class="flex-1 border py-2 rounded-lg"
+                (click)="deleteException()" [disabled]="exceptionSaving || !exceptionDate">
+          Borrar
+        </button>
+      </div>
+
+      <div *ngIf="exceptionError" class="text-sm text-red-600">{{ exceptionError }}</div>
+
+      <div class="pt-2">
+        <div class="text-xs text-neutral-500 mb-2">Excepciones recientes</div>
+        <div *ngIf="recentExceptions.length === 0" class="text-xs text-neutral-500">
+          No hay excepciones cargadas.
+        </div>
+        <div class="space-y-2" *ngIf="recentExceptions.length > 0">
+          <div class="p-2 rounded-lg border text-xs flex items-center justify-between gap-2" *ngFor="let ex of recentExceptions">
+            <div class="min-w-0">
+              <div class="font-medium">{{ ex.date | date:'dd/MM/yyyy' }}</div>
+              <div class="text-neutral-500">
+                {{ ex.closed ? 'Cerrado' : (ex.startTime + ' - ' + ex.endTime) }}
+              </div>
+            </div>
+            <button class="px-2 py-1 rounded border"
+                    (click)="selectException(ex)">
+              Ver
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Profesionales</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <select class="border rounded-lg p-2 w-full" [(ngModel)]="staffBusinessId" (change)="loadStaffData()">
+        <option [ngValue]="null">Elegir negocio</option>
+        <option *ngFor="let b of businesses" [ngValue]="b.id">{{ b.name }}</option>
+      </select>
+
+      <input class="border rounded-lg p-2 w-full" placeholder="Nombre" [(ngModel)]="barberName" />
+
+      <button class="w-full bg-neutral-900 text-white py-2 rounded-lg"
+              (click)="createBarber()" [disabled]="creatingBarber">
+        {{ creatingBarber ? 'Guardando...' : 'Agregar profesional' }}
+      </button>
+
+      <div *ngIf="barberError" class="text-sm text-red-600">{{ barberError }}</div>
+
+      <div *ngIf="barbers.length === 0" class="text-sm text-neutral-500">
+        No hay profesionales.
+      </div>
+
+      <div class="space-y-2" *ngIf="barbers.length > 0">
+        <div class="p-3 rounded-xl border space-y-3" *ngFor="let b of barbers">
+          <div class="card-row gap-3">
+            <div class="card-meta">
+              <div class="text-sm font-semibold">{{ b.name }}</div>
+              <div class="text-xs" [class.text-emerald-600]="b.active" [class.text-red-600]="b.active === false">
+                {{ b.active === false ? 'Inactivo' : 'Activo' }}
+              </div>
+            </div>
+            <div class="card-actions">
+              <button class="px-3 py-1 rounded-lg border text-xs" (click)="startServicesAssign(b)">
+                Servicios
+              </button>
+              <button class="px-3 py-1 rounded-lg border text-xs"
+                      *ngIf="b.active !== false"
+                      (click)="deactivateBarber(b.id)">
+                Desactivar
+              </button>
+              <button class="px-3 py-1 rounded-lg border text-xs"
+                      *ngIf="b.active === false"
+                      (click)="activateBarber(b.id)">
+                Activar
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2" *ngIf="editingBarberServicesId === b.id">
+            <div class="text-xs text-neutral-500">Servicios asignados</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 text-sm" *ngFor="let s of services">
+                <input type="checkbox" [checked]="selectedServiceIds.includes(s.id)" (change)="toggleService(s.id)" />
+                {{ s.name }}
+              </label>
+            </div>
+            <div class="flex gap-2">
+              <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg"
+                      (click)="saveBarberServices(b.id)">
+                Guardar
+              </button>
+              <button class="flex-1 border py-2 rounded-lg" (click)="editingBarberServicesId = null">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Crear admin de negocio</summary>
+    <div class="px-4 pb-4 space-y-3">
+
+    <input class="border rounded-lg p-2 w-full" placeholder="Nombre" [(ngModel)]="adminName" />
+    <input class="border rounded-lg p-2 w-full" placeholder="Email" inputmode="email" [(ngModel)]="adminEmail" />
+    <input class="border rounded-lg p-2 w-full" placeholder="Teléfono" [(ngModel)]="adminPhone" />
+    <input class="border rounded-lg p-2 w-full" placeholder="Contraseña" type="password" [(ngModel)]="adminPassword" />
+
+    <select class="border rounded-lg p-2 w-full" [(ngModel)]="adminBusinessId">
+      <option [ngValue]="null">Elegir negocio</option>
+      <option *ngFor="let b of businesses" [ngValue]="b.id">
+        {{ b.name }} ({{ b.active === false ? 'Inactiva' : 'Activa' }})
+      </option>
+    </select>
+
+    <button class="w-full bg-neutral-900 text-white py-2 rounded-lg"
+            (click)="createAdmin()" [disabled]="creatingAdmin">
+      {{ creatingAdmin ? 'Guardando...' : 'Crear admin' }}
+    </button>
+
+    <div *ngIf="createAdminError" class="text-sm text-red-600">{{ createAdminError }}</div>
+    </div>
+  </details>
+
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Admins</summary>
+    <div class="px-4 pb-4 space-y-3">
+
+    <div *ngIf="loadingAdmins" class="text-sm text-neutral-500">Cargando admins...</div>
+    <div *ngIf="adminError" class="text-sm text-red-600">{{ adminError }}</div>
+
+    <div *ngIf="!loadingAdmins && admins.length === 0" class="text-sm text-neutral-500">
+      No hay admins registrados.
+    </div>
+
+    <div class="space-y-2" *ngIf="admins.length > 0">
+      <div class="p-3 rounded-xl border space-y-3" *ngFor="let a of admins">
+        <div class="card-row gap-3">
+          <div class="card-meta">
+            <div class="text-sm font-semibold">{{ a.name }}</div>
+            <div class="text-xs text-neutral-500">{{ a.email }}</div>
+            <div class="text-xs text-neutral-500">{{ a.phone }}</div>
+            <div class="text-xs text-neutral-500" *ngIf="a.businessName">
+              {{ a.businessName }}
+            </div>
+            <div class="text-xs" [class.text-emerald-600]="a.active" [class.text-red-600]="a.active === false">
+              {{ a.active === false ? 'Inactivo' : 'Activo' }}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="px-3 py-1 rounded-lg border text-xs" (click)="startAdminEdit(a)">
+              Editar
+            </button>
+            <button class="px-3 py-1 rounded-lg border text-xs"
+                    *ngIf="a.active !== false"
+                    (click)="deactivateAdmin(a.id)">
+              Desactivar
+            </button>
+            <button class="px-3 py-1 rounded-lg border text-xs"
+                    *ngIf="a.active === false"
+                    (click)="activateAdmin(a.id)">
+              Activar
+            </button>
+            <div class="text-xs text-neutral-400">#{{ a.id }}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2" *ngIf="editingAdminId === a.id">
+          <input class="border rounded-lg p-2 w-full" [(ngModel)]="editAdminName" placeholder="Nombre" />
+          <input class="border rounded-lg p-2 w-full" [(ngModel)]="editAdminEmail" placeholder="Email" inputmode="email" />
+          <input class="border rounded-lg p-2 w-full" [(ngModel)]="editAdminPhone" placeholder="Teléfono" />
+          <input class="border rounded-lg p-2 w-full" [(ngModel)]="editAdminPassword" placeholder="Contraseña (opcional)" type="password" />
+          <select class="border rounded-lg p-2 w-full" [(ngModel)]="editAdminBusinessId">
+            <option [ngValue]="null">Elegir negocio</option>
+            <option *ngFor="let b of businesses" [ngValue]="b.id">
+              {{ b.name }} ({{ b.active === false ? 'Inactiva' : 'Activa' }})
+            </option>
+          </select>
+          <div class="flex gap-2">
+            <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg"
+                    (click)="saveAdminEdit(a.id)" [disabled]="editingAdmin">
+              Guardar
+            </button>
+            <button class="flex-1 border py-2 rounded-lg" (click)="cancelAdminEdit()">Cancelar</button>
+          </div>
+          <div *ngIf="editAdminError" class="text-sm text-red-600">{{ editAdminError }}</div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </details>
+</div>

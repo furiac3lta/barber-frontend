@@ -75,7 +75,7 @@ export class MyAppointmentsPage {
         this.loading = false;
       },
       error: (err: any) => {
-        this.errorMsg = err?.error?.message ?? 'Error buscando turnos';
+        this.errorMsg = err?.error?.message ?? 'Error buscando reservas';
         this.loading = false;
       }
     });
@@ -86,7 +86,7 @@ export class MyAppointmentsPage {
     if (a.barberId && this.barberMap.has(a.barberId)) {
       return this.barberMap.get(a.barberId)!;
     }
-    return 'Barbero';
+    return 'Profesional';
   }
 
   reprogram(a: AppointmentResponse) {

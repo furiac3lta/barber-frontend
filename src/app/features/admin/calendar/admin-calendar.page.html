@@ -1,7 +1,7 @@
 <div class="admin-calendar space-y-4">
   <div class="bg-white border rounded-2xl p-4 space-y-3">
     <div class="flex items-center justify-between">
-      <h1 class="text-xl font-bold">Calendario</h1>
+      <h1 class="text-xl font-bold">Agenda</h1>
       <button class="px-3 py-2 rounded-lg border" (click)="loadDay()" [disabled]="loading">Recargar</button>
     </div>
 
@@ -16,11 +16,48 @@
     <div *ngIf="errorMsg" class="text-sm text-red-600">{{ errorMsg }}</div>
   </div>
 
-  <div *ngIf="loading" class="bg-white border rounded-2xl p-4">Cargando...</div>
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="font-semibold">Agenda semanal</h2>
+      <button class="px-3 py-2 rounded-lg border" (click)="saveAvailability()" [disabled]="availabilitySaving">
+        {{ availabilitySaving ? 'Guardando...' : 'Guardar horarios' }}
+      </button>
+    </div>
 
-  <div *ngIf="!loading && barbers.length === 0" class="text-sm text-neutral-500">
-    No hay barberos activos.
+    <div *ngIf="availabilityError" class="text-sm text-red-600">{{ availabilityError }}</div>
+
+    <div class="space-y-2">
+      <div class="p-3 rounded-xl border space-y-2" *ngFor="let d of availabilityDays">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-medium">{{ d.label }}</div>
+          <label class="flex items-center gap-2 text-xs text-neutral-600">
+            <input type="checkbox" [(ngModel)]="availabilityForm[d.key].split" />
+            Doble turno
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-2 items-center">
+          <div class="text-xs text-neutral-500">Mañana</div>
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].start" />
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].end" />
+        </div>
+        <div class="grid grid-cols-3 gap-2 items-center" *ngIf="availabilityForm[d.key].split">
+          <div class="text-xs text-neutral-500">Tarde</div>
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].start2" />
+          <input class="border rounded-lg p-2 text-sm" type="time"
+                 [(ngModel)]="availabilityForm[d.key].end2" />
+        </div>
+      </div>
+    </div>
   </div>
 
-  <full-calendar *ngIf="!loading && barbers.length > 0" [options]="calendarOptions"></full-calendar>
+  <div *ngIf="loading" class="bg-white border rounded-2xl p-4">Cargando...</div>
+
+    <div *ngIf="!loading && barbers.length === 0" class="text-sm text-neutral-500">
+    No hay profesionales activos.
+  </div>
+
+  <full-calendar *ngIf="!loading && barbers.length > 0" #calendar [options]="calendarOptions"></full-calendar>
 </div>

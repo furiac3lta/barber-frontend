@@ -1,0 +1,65 @@
+<div class="space-y-4">
+  <div class="flex items-center justify-between">
+    <h1 class="text-xl font-bold">Negocios</h1>
+    <button class="px-3 py-2 rounded-lg border" (click)="load()" [disabled]="loading">
+      Recargar
+    </button>
+  </div>
+
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <h2 class="font-semibold">Nuevo negocio</h2>
+
+    <input
+      class="border rounded-lg p-2 w-full"
+      placeholder="Nombre"
+      [(ngModel)]="name"
+    />
+
+    <input
+      class="border rounded-lg p-2 w-full"
+      placeholder="Dirección (opcional)"
+      [(ngModel)]="address"
+    />
+
+    <input
+      class="border rounded-lg p-2 w-full"
+      placeholder="Teléfono"
+      [(ngModel)]="phone"
+    />
+
+    <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="create()" [disabled]="creating">
+      {{ creating ? 'Guardando...' : 'Crear negocio' }}
+    </button>
+
+    <div *ngIf="createError" class="text-sm text-red-600">{{ createError }}</div>
+  </div>
+
+  <div class="bg-white border rounded-2xl p-4 space-y-3">
+    <h2 class="font-semibold">Listado</h2>
+
+    <div *ngIf="loading" class="text-sm text-neutral-500">Cargando negocios...</div>
+    <div *ngIf="errorMsg" class="text-sm text-red-600">{{ errorMsg }}</div>
+
+    <div *ngIf="!loading && businesses.length === 0" class="text-sm text-neutral-500">
+      No hay negocios registrados.
+    </div>
+
+    <div class="space-y-2" *ngIf="businesses.length > 0">
+      <div class="p-3 rounded-xl border" *ngFor="let b of businesses">
+        <div class="card-row gap-3">
+          <div class="card-meta">
+            <div class="text-sm font-semibold">{{ b.name }}</div>
+            <div class="text-xs text-neutral-500" *ngIf="b.address">{{ b.address }}</div>
+            <div class="text-xs text-neutral-500" *ngIf="b.phone">{{ b.phone }}</div>
+          </div>
+          <div class="card-actions">
+            <button class="px-3 py-1 rounded-lg border text-xs" (click)="manageServices(b)">
+              Servicios
+            </button>
+            <div class="text-xs text-neutral-400">#{{ b.id }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

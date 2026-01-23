@@ -19,24 +19,47 @@ export class LoginPage {
   private route = inject(ActivatedRoute);
   private bookingState = inject(BookingStateService);
 
+  email = '';
   phone = '';
   password = '';
+  name = '';
 
   loading = false;
   errorMsg = '';
+  emailError = '';
   phoneError = '';
+  needsName = false;
+  registerMode = false;
 
   submit() {
-    const phone = this.phone.trim();
-    if (!this.isValidPhone(phone)) {
-      this.phoneError = 'Usá formato internacional: +549XXXXXXXXXX (sin 0 ni 15).';
+    const email = this.email.trim().toLowerCase();
+    if (!this.isValidEmail(email)) {
+      this.emailError = 'Ingresá un email válido.';
       return;
     }
-    this.phoneError = '';
+    this.emailError = '';
     this.loading = true;
     this.errorMsg = '';
 
-    this.auth.login({ phone, password: this.password })
+    if (this.registerMode || this.needsName) {
+      const name = this.name.trim();
+      if (!name) {
+        this.loading = false;
+        this.errorMsg = 'Ingresá tu nombre para completar el registro.';
+        return;
+      }
+      const phone = this.phone.trim();
+      if (!this.isValidPhone(phone)) {
+        this.loading = false;
+        this.phoneError = 'Usá formato internacional: +549XXXXXXXXXX (sin 0 ni 15).';
+        return;
+      }
+      this.phoneError = '';
+      this.register(email, phone, name);
+      return;
+    }
+
+    this.auth.login({ email, password: this.password })
       .pipe(finalize(() => { this.loading = false; }))
       .subscribe({
         next: () => {
@@ -49,6 +72,10 @@ export class LoginPage {
             this.router.navigate(['/admin']);
             return;
           }
+          if (role === 'SUPER_ADMIN') {
+            this.router.navigate(['/super-admin']);
+            return;
+          }
           if (returnUrl) {
             this.router.navigate([returnUrl]);
             return;
@@ -57,8 +84,16 @@ export class LoginPage {
         },
         error: (err) => {
           const msg = err?.error?.message ?? 'Error login';
-          if (msg.toLowerCase().includes('usuario no encontrado')) {
-            this.register(phone);
+          const notFound =
+            err?.status === 404 ||
+            err?.error?.statusCode === 404 ||
+            /usuario no encontrado/i.test(msg) ||
+            /not found/i.test(msg);
+          if (notFound) {
+            this.needsName = true;
+            this.registerMode = true;
+            this.loading = false;
+            this.errorMsg = 'Es tu primera vez. Ingresá tu nombre para registrarte.';
             return;
           }
           this.errorMsg = msg;
@@ -66,14 +101,21 @@ export class LoginPage {
       });
   }
 
-  private register(phone: string) {
+  private register(email: string, phone: string, name: string) {
+    if (!this.password.trim()) {
+      this.loading = false;
+      this.errorMsg = 'Ingresá una contraseña para registrarte.';
+      return;
+    }
     this.loading = true;
     this.errorMsg = '';
-    this.auth.register({ phone, password: this.password })
+    this.auth.register({ email, phone, password: this.password, name })
       .pipe(finalize(() => { this.loading = false; }))
       .subscribe({
         next: () => {
           this.bookingState.clientId = this.authState.userId ?? this.bookingState.clientId;
+          this.needsName = false;
+          this.registerMode = false;
           this.router.navigate(['/booking/services']);
         },
         error: (err) => {
@@ -82,7 +124,19 @@ export class LoginPage {
       });
   }
 
+  private isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
   private isValidPhone(phone: string): boolean {
-    return /^\+549\d{10}$/.test(phone);
+    return /^\\+549\\d{10}$/.test(phone);
+  }
+
+  toggleRegister() {
+    this.registerMode = !this.registerMode;
+    this.needsName = this.registerMode;
+    this.errorMsg = '';
+    this.emailError = '';
+    this.phoneError = '';
   }
 }

@@ -1,7 +1,7 @@
 <div class="space-y-4">
   <div class="bg-white rounded-2xl border p-4">
-    <h2 class="text-xl font-bold">Mis turnos</h2>
-    <p class="text-sm text-neutral-500">Tus turnos del perfil logueado</p>
+    <h2 class="text-xl font-bold">Mis reservas</h2>
+    <p class="text-sm text-neutral-500">Tus reservas del perfil logueado</p>
   </div>
 
   <div *ngIf="loading" class="bg-white rounded-2xl border p-4">
@@ -48,6 +48,6 @@
   </div>
 
   <div *ngIf="!loading && appointments.length === 0" class="text-sm text-neutral-500">
-    No tenés turnos todavía.
+    No tenés reservas todavía.
   </div>
 </div>

@@ -6,14 +6,21 @@ export interface ServiceItemDTO {
   id: number;
   name: string;
   durationMin: number;
+  price: number;
   active: boolean;
   businessId: number;
 }
 
 export interface CreateServiceRequest {
-  businessId: number;
   name: string;
   durationMin: number;
+  price: number;
+}
+
+export interface UpdateServiceRequest {
+  name: string;
+  durationMin: number;
+  price: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -30,11 +37,28 @@ export class ServicesService {
     );
   }
 
-  create(payload: CreateServiceRequest) {
-    return this.http.post<ServiceItemDTO>(this.baseUrl, payload);
+  create(businessId: number, payload: CreateServiceRequest) {
+    return this.http.post<ServiceItemDTO>(
+      this.baseUrl,
+      { businessId, ...payload }
+    );
+  }
+
+  update(serviceId: number, payload: UpdateServiceRequest) {
+    return this.http.put<ServiceItemDTO>(
+      `${this.baseUrl}/${serviceId}`,
+      payload
+    );
+  }
+
+  toggle(serviceId: number) {
+    return this.http.put<ServiceItemDTO>(
+      `${this.baseUrl}/${serviceId}/toggle`,
+      {}
+    );
   }
 
   deactivate(serviceId: number) {
-    return this.http.delete<void>(`${this.baseUrl}/${serviceId}`);
+    return this.toggle(serviceId);
   }
 }

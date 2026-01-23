@@ -24,7 +24,7 @@ export class BookingServicesPage implements OnInit {
 
   ngOnInit() {
     if (!this.state.businessId) {
-      this.router.navigate(['/']);
+      this.router.navigate(['/business']);
       return;
     }
     this.load();

@@ -21,15 +21,21 @@ export class BookingBarberPage implements OnInit {
   error = '';
 
   ngOnInit() {
+    const businessId = this.state.businessId;
+    if (!businessId) {
+      this.router.navigate(['/business']);
+      return;
+    }
+
     this.barberService
-      .getByBusiness(this.state.businessId)
+      .getByBusiness(businessId, this.state.serviceId ?? undefined)
       .subscribe({
         next: res => {
           this.barbers = res;
           this.loading = false;
         },
         error: () => {
-          this.error = 'No se pudieron cargar los barberos';
+          this.error = 'No se pudieron cargar los profesionales';
           this.loading = false;
         }
       });

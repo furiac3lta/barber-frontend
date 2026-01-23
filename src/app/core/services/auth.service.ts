@@ -5,23 +5,32 @@ import { tap } from 'rxjs';
 import { AuthStore, Role } from '../auth/auth.store';
 
 export interface LoginRequest {
-  phone: string;
+  email: string;
   password: string;
+}
+
+export interface RegisterRequest extends LoginRequest {
+  name: string;
+  phone: string;
 }
 
 export interface LoginResponse {
   token: string;
   userId: number;
-  businessId: number;
+  businessId: number | null;
   role: string;
+  name?: string;
+  email?: string;
+  phone?: string;
 }
 
 export interface MeResponse {
   id: number;
   name: string;
+  email: string;
   phone: string;
   role: string;
-  businessId: number;
+  businessId: number | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -42,12 +51,15 @@ export class AuthService {
         const decoded = this.decodeToken(res.token);
         const role = decoded?.role ?? (res.role as Role);
         const userId = decoded?.userId ?? res.userId;
-        this.store.setSession(res.token, role, res.businessId, userId, payload.phone);
+        const name = res.name ?? null;
+        const email = res.email ?? payload.email ?? null;
+        const phone = res.phone ?? null;
+        this.store.setSession(res.token, role, res.businessId, userId, name, email, phone);
       })
     );
   }
 
-  register(payload: LoginRequest) {
+  register(payload: RegisterRequest) {
     return this.http.post<LoginResponse>(
       `${this.baseUrl}/register`,
       payload
@@ -56,7 +68,10 @@ export class AuthService {
         const decoded = this.decodeToken(res.token);
         const role = decoded?.role ?? (res.role as Role);
         const userId = decoded?.userId ?? res.userId;
-        this.store.setSession(res.token, role, res.businessId, userId, payload.phone);
+        const name = res.name ?? payload.name ?? null;
+        const email = res.email ?? payload.email ?? null;
+        const phone = res.phone ?? payload.phone ?? null;
+        this.store.setSession(res.token, role, res.businessId, userId, name, email, phone);
       })
     );
   }
@@ -74,7 +89,7 @@ export class AuthService {
   }
 
   isAdmin(): boolean {
-    return this.store.role === 'ADMIN';
+    return this.store.role === 'ADMIN' || this.store.role === 'SUPER_ADMIN';
   }
 
   getToken(): string | null {

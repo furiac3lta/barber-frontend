@@ -25,6 +25,7 @@ export class ServicesPage {
   // form
   name = '';
   durationMin: number | null = 30;
+  price: number | null = null;
 
   loading = false;
   errorMsg = '';
@@ -50,21 +51,25 @@ export class ServicesPage {
   }
 
   create() {
-    if (!this.name.trim() || !this.durationMin) return;
+    if (!this.name.trim() || !this.durationMin || !this.price || this.price <= 0) {
+      this.errorMsg = 'El precio es obligatorio y debe ser mayor a 0';
+      return;
+    }
 
     const payload: CreateServiceRequest = {
-      businessId: this.businessId,
       name: this.name.trim(),
-      durationMin: this.durationMin
+      durationMin: this.durationMin,
+      price: this.price
     };
 
     this.loading = true;
     this.errorMsg = '';
 
-    this.servicesService.create(payload).subscribe({
+    this.servicesService.create(this.businessId, payload).subscribe({
       next: () => {
         this.name = '';
         this.durationMin = 30;
+        this.price = null;
         this.load();
       },
       error: (err) => {

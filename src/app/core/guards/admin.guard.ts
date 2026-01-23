@@ -11,7 +11,7 @@ export const AdminGuard: CanActivateFn = () => {
     return false;
   }
 
-  if (store.role !== 'ADMIN' && store.role !== 'BARBER') {
+  if (store.role !== 'ADMIN' && store.role !== 'BARBER' && store.role !== 'SUPER_ADMIN') {
     router.navigate(['/booking/services']);
     return false;
   }
