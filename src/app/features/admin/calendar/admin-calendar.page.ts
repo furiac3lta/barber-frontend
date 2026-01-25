@@ -11,6 +11,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import esLocale from '@fullcalendar/core/locales/es';
 import { AdminCalendarService, AdminCalendarEvent } from '../../../core/services/admin-calendar.service';
 import { AvailabilityService, AvailabilityItem, AvailabilityException } from '../../../core/services/availability.service';
+import { AppointmentService } from '../../../core/services/appointment.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
@@ -25,6 +26,7 @@ export class AdminCalendarPage implements AfterViewInit {
   private barberService = inject(BarberService);
   private store = inject(AuthStore);
   private availabilityService = inject(AvailabilityService);
+  private appointmentService = inject(AppointmentService);
   private router = inject(Router);
 
   @ViewChild(FullCalendarComponent) calendarComponent?: FullCalendarComponent;
@@ -63,6 +65,13 @@ export class AdminCalendarPage implements AfterViewInit {
     SUNDAY: { start: '', end: '', start2: '', end2: '', split: false },
   };
   selectedEventId: string | null = null;
+  showEventModal = false;
+  selectedEvent: AdminCalendarEvent | null = null;
+  cancelingEvent = false;
+  rescheduleDate = '';
+  rescheduleTime = '';
+  reschedulingEvent = false;
+  rescheduleError = '';
   calendarEvents: Array<{
     id: string;
     title: string;
@@ -104,6 +113,8 @@ export class AdminCalendarPage implements AfterViewInit {
     nowIndicator: true,
     slotDuration: '00:15:00',
     slotEventOverlap: false,
+    eventOverlap: false,
+    eventDisplay: 'block',
     height: 'auto',
     displayEventTime: false,
     dayHeaderFormat: { weekday: 'short', day: 'numeric' },
@@ -114,18 +125,20 @@ export class AdminCalendarPage implements AfterViewInit {
       this.applyResponsiveView();
     },
     eventClick: (info) => {
+      info.jsEvent.preventDefault();
       const id = info.event.id;
-      const start = info.event.start;
-      const date = start ? start.toISOString().slice(0, 10) : null;
       this.selectedEventId = id;
+      this.selectedEvent = this.appointments.find(a => String(a.id) === id) ?? null;
+      this.rescheduleDate = this.selectedEvent?.date ?? '';
+      this.rescheduleTime = this.formatTime(this.selectedEvent?.startTime ?? '');
+      this.rescheduleError = '';
+      this.showEventModal = true;
       this.buildEvents();
-      this.router.navigate(['/admin'], {
-        queryParams: { appt: id, date: date ?? undefined }
-      });
     },
     eventContent: (arg: any) => {
       const viewType = arg.view?.type || '';
       const isMonth = viewType === 'dayGridMonth';
+      const isWeek = viewType === 'timeGridWeek' || viewType === 'threeDay';
       const isDay = viewType === 'timeGridDay';
       const service = isMonth
         ? arg.event.extendedProps?.shortTitle || arg.event.title
@@ -139,6 +152,14 @@ export class AdminCalendarPage implements AfterViewInit {
             <div style="font-size:11px; line-height:1.1; font-weight:600;">
               ${service}
             </div>
+          `
+        };
+      }
+      if (isWeek) {
+        const label = arg.event.extendedProps?.shortTitle || arg.event.title;
+        return {
+          html: `
+            <div class="turnix-event-dot" title="${label}"></div>
           `
         };
       }
@@ -294,10 +315,13 @@ export class AdminCalendarPage implements AfterViewInit {
     this.calendarEvents = (this.appointments ?? []).map((a, index) => {
       const title = `${a.serviceName} – ${a.barberName ?? 'Profesional'}`;
       const start = this.combineDateTime(a.date, a.startTime);
-      let end = this.combineDateTime(a.date, a.endTime);
-      if (end.getTime() <= start.getTime()) {
-        end = new Date(start.getTime() + 30 * 60 * 1000);
+      const startMinutes = this.timeToMinutes(a.startTime);
+      const endMinutes = this.timeToMinutes(a.endTime);
+      let durationMinutes = endMinutes - startMinutes;
+      if (!Number.isFinite(durationMinutes) || durationMinutes <= 0 || durationMinutes > 12 * 60) {
+        durationMinutes = 30;
       }
+      const end = new Date(start.getTime() + durationMinutes * 60 * 1000);
       const color = this.colorByIndex(index);
       const isSelected = this.selectedEventId === String(a.id);
       return {
@@ -490,5 +514,108 @@ export class AdminCalendarPage implements AfterViewInit {
     if (!value) return '00:00:00';
     if (value.length === 5) return `${value}:00`;
     return value;
+  }
+
+  private timeToMinutes(value: string): number {
+    if (!value) return NaN;
+    const clean = value.split('.')[0];
+    const parts = clean.split(':').map(Number);
+    const h = parts[0] ?? 0;
+    const m = parts[1] ?? 0;
+    return h * 60 + m;
+  }
+
+  closeEventModal() {
+    this.showEventModal = false;
+    this.selectedEvent = null;
+    this.selectedEventId = null;
+    this.buildEvents();
+  }
+
+  statusLabel(status: string) {
+    switch (status) {
+      case 'RESERVED': return 'Reservado';
+      case 'ATTENDED': return 'Atendido';
+      case 'CANCELED': return 'Cancelado';
+      default: return status;
+    }
+  }
+
+  statusClass(status: string) {
+    switch (status) {
+      case 'RESERVED': return 'turnix-badge turnix-badge--info';
+      case 'ATTENDED': return 'turnix-badge turnix-badge--success';
+      case 'CANCELED': return 'turnix-badge turnix-badge--error';
+      default: return 'turnix-badge';
+    }
+  }
+
+  formatTime(value: string) {
+    if (!value) return '';
+    const parts = value.split(':');
+    return `${parts[0] ?? '00'}:${parts[1] ?? '00'}`;
+  }
+
+  get canCancelAsBarber(): boolean {
+    return this.store.role === 'BARBER';
+  }
+
+  cancelSelectedEvent() {
+    if (!this.selectedEvent || this.cancelingEvent) return;
+    this.cancelingEvent = true;
+    const targetId = this.selectedEvent.id;
+    this.appointmentService.cancel(targetId).subscribe({
+      next: () => {
+        this.appointments = this.appointments.map(a =>
+          a.id === targetId ? { ...a, status: 'CANCELED' } : a
+        );
+        this.selectedEvent = this.appointments.find(a => a.id === targetId) ?? this.selectedEvent;
+        this.cancelingEvent = false;
+        this.buildEvents();
+      },
+      error: () => {
+        this.cancelingEvent = false;
+      }
+    });
+  }
+
+  get canRescheduleAsBarber(): boolean {
+    return this.store.role === 'BARBER';
+  }
+
+  rescheduleSelectedEvent() {
+    if (!this.selectedEvent || this.reschedulingEvent) return;
+    if (!this.rescheduleDate || !this.rescheduleTime) {
+      this.rescheduleError = 'Completá fecha y hora';
+      return;
+    }
+    this.reschedulingEvent = true;
+    this.rescheduleError = '';
+    const targetId = this.selectedEvent.id;
+    this.appointmentService.reschedule(targetId, {
+      date: this.rescheduleDate,
+      time: this.rescheduleTime
+    }).subscribe({
+      next: (updated) => {
+        this.appointments = this.appointments.map(a =>
+          a.id === targetId
+            ? {
+                ...a,
+                date: updated.date,
+                startTime: updated.time,
+                endTime: updated.endTime ?? a.endTime,
+                status: updated.status
+              }
+            : a
+        );
+        this.selectedEvent = this.appointments.find(a => a.id === targetId) ?? this.selectedEvent;
+        this.reschedulingEvent = false;
+        this.buildEvents();
+      },
+      error: (err) => {
+        this.rescheduleError = err?.error?.message ?? 'No se pudo reprogramar';
+        this.reschedulingEvent = false;
+      }
+    });
   }
 }

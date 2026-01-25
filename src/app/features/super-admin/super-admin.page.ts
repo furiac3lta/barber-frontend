@@ -99,6 +99,9 @@ export class SuperAdminPage implements OnInit {
   services: ServiceItemDTO[] = [];
   staffBusinessId: number | null = null;
   barberName = '';
+  barberEmail = '';
+  barberPhone = '';
+  barberPassword = '';
   creatingBarber = false;
   barberError = '';
   editingBarberServicesId: number | null = null;
@@ -495,16 +498,29 @@ export class SuperAdminPage implements OnInit {
   }
 
   createBarber() {
-    if (!this.staffBusinessId || !this.barberName.trim()) return;
+    if (!this.staffBusinessId) {
+      this.barberError = 'Seleccioná un negocio';
+      return;
+    }
+    if (!this.barberName.trim() || !this.barberEmail.trim() || !this.barberPhone.trim() || !this.barberPassword.trim()) {
+      this.barberError = 'Nombre, email, teléfono y contraseña son obligatorios';
+      return;
+    }
     const payload: CreateBarberRequest = {
       businessId: this.staffBusinessId,
-      name: this.barberName.trim()
+      name: this.barberName.trim(),
+      email: this.barberEmail.trim().toLowerCase(),
+      phone: this.barberPhone.trim(),
+      password: this.barberPassword.trim()
     };
     this.creatingBarber = true;
     this.barberError = '';
     this.barberService.create(payload).subscribe({
       next: () => {
         this.barberName = '';
+        this.barberEmail = '';
+        this.barberPhone = '';
+        this.barberPassword = '';
         this.creatingBarber = false;
         this.loadBarbers();
       },

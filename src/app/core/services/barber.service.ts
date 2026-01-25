@@ -13,6 +13,9 @@ export interface BarberDTO {
 export interface CreateBarberRequest {
   businessId: number;
   name: string;
+  email: string;
+  phone: string;
+  password: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -39,10 +42,7 @@ export class BarberService {
   }
 
   create(payload: CreateBarberRequest): Observable<BarberDTO> {
-    const params = new HttpParams()
-      .set('businessId', payload.businessId)
-      .set('name', payload.name);
-    return this.http.post<BarberDTO>(this.api, null, { params });
+    return this.http.post<BarberDTO>(this.api, payload);
   }
 
   deactivate(barberId: number): Observable<void> {

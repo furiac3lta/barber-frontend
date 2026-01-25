@@ -44,7 +44,7 @@ export class AvailabilityService {
     return this.http.get<AvailabilityItem[]>(`${this.availabilityUrl}/${businessId}`);
   }
 
-  getException(businessId: number, date: string): Observable<AvailabilityException> {
+  getException(businessId: number, date: string): Observable<AvailabilityException | null> {
     const params = new HttpParams()
       .set('businessId', businessId.toString())
       .set('date', date);

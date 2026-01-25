@@ -192,6 +192,9 @@
       </select>
 
       <input class="border rounded-lg p-2 w-full" placeholder="Nombre" [(ngModel)]="barberName" />
+      <input class="border rounded-lg p-2 w-full" placeholder="Email" type="email" [(ngModel)]="barberEmail" />
+      <input class="border rounded-lg p-2 w-full" placeholder="Teléfono" [(ngModel)]="barberPhone" />
+      <input class="border rounded-lg p-2 w-full" placeholder="Contraseña" type="password" [(ngModel)]="barberPassword" />
 
       <button class="w-full bg-neutral-900 text-white py-2 rounded-lg"
               (click)="createBarber()" [disabled]="creatingBarber">

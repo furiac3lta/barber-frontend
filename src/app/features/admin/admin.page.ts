@@ -46,6 +46,9 @@ export class AdminPage {
   servicePrice: number | null = null;
 
   barberName = '';
+  barberEmail = '';
+  barberPhone = '';
+  barberPassword = '';
 
   selectedBarberId: number | null = null;
   selectedAppointmentId: number | null = null;
@@ -289,11 +292,17 @@ export class AdminPage {
   }
 
   createBarber() {
-    if (!this.barberName.trim()) return;
+    if (!this.barberName.trim() || !this.barberEmail.trim() || !this.barberPhone.trim() || !this.barberPassword.trim()) {
+      this.errorBarbers = 'Nombre, email, teléfono y contraseña son obligatorios';
+      return;
+    }
 
     const payload: CreateBarberRequest = {
       businessId: this.businessId,
-      name: this.barberName.trim()
+      name: this.barberName.trim(),
+      email: this.barberEmail.trim().toLowerCase(),
+      phone: this.barberPhone.trim(),
+      password: this.barberPassword.trim()
     };
 
     this.loadingBarbers = true;
@@ -302,6 +311,9 @@ export class AdminPage {
     this.barberService.create(payload).subscribe({
       next: () => {
         this.barberName = '';
+        this.barberEmail = '';
+        this.barberPhone = '';
+        this.barberPassword = '';
         this.loadBarbers();
       },
       error: (err) => {

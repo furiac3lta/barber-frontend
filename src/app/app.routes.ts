@@ -64,7 +64,7 @@ export const routes: Routes = [
   {
     path: 'admin/calendar',
     canActivate: [AuthGuard, RoleGuard],
-    data: { roles: ['ADMIN', 'SUPER_ADMIN'] },
+    data: { roles: ['ADMIN', 'SUPER_ADMIN', 'BARBER'] },
     loadComponent: () => import('./features/admin/calendar/admin-calendar.page').then(m => m.AdminCalendarPage)
   },
   {
