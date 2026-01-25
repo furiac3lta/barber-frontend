@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
- API_URL: 'https://frontend-production-731a.up.railway.app/api',
+  API_URL: 'https://backend-production-9e88.up.railway.app/api',
 };
