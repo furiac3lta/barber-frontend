@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 export interface AppConfig {
   apiUrl: string;
@@ -7,5 +8,5 @@ export interface AppConfig {
 export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');
 
 export const APP_CONFIG_VALUE: AppConfig = {
-  apiUrl: 'http://localhost:8080/api'
+  apiUrl: environment.API_URL,
 };
