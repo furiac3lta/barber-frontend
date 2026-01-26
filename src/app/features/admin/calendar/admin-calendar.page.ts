@@ -430,11 +430,12 @@ export class AdminCalendarPage implements AfterViewInit {
   }
 
   private applyHoursForDate(date: string, done?: () => void) {
+    const fallback = this.getFallbackHours();
     const base = this.getAvailabilityForDate(date);
     if (base) {
       this.setCalendarHours(base.start, base.end);
     } else {
-      this.setCalendarHours('00:00:00', '00:00:00');
+      this.setCalendarHours(fallback.start, fallback.end);
     }
 
     this.availabilityService.getException(this.businessId, date).pipe(
@@ -442,7 +443,7 @@ export class AdminCalendarPage implements AfterViewInit {
     ).subscribe((ex) => {
       if (ex) {
         if (ex.closed) {
-          this.setCalendarHours('00:00:00', '00:00:00');
+          this.setCalendarHours(fallback.start, fallback.end);
         } else if (ex.startTime && ex.endTime) {
           this.setCalendarHours(
             this.normalizeTime(ex.startTime),
@@ -467,6 +468,20 @@ export class AdminCalendarPage implements AfterViewInit {
     if (isNaN(d.getTime())) return null;
     const dayIndex = d.getDay();
     return this.availabilityByDay.get(dayIndex) || null;
+  }
+
+  private getFallbackHours(): { start: string; end: string } {
+    const values = Array.from(this.availabilityByDay.values());
+    if (values.length === 0) {
+      return { start: '08:00:00', end: '20:00:00' };
+    }
+    let min = values[0].start;
+    let max = values[0].end;
+    for (const item of values) {
+      min = this.minTime(min, item.start);
+      max = this.maxTime(max, item.end);
+    }
+    return { start: min, end: max };
   }
 
   private mapDayOfWeek(value: number | string): number | null {
