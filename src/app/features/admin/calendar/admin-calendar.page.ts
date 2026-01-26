@@ -159,7 +159,7 @@ export class AdminCalendarPage implements AfterViewInit {
         const label = arg.event.extendedProps?.shortTitle || arg.event.title;
         return {
           html: `
-            <div class="turnix-event-dot" title="${label}"></div>
+            <div class="turnix-event-label" title="${label}">${label}</div>
           `
         };
       }
