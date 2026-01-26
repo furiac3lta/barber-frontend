@@ -446,45 +446,32 @@ button:disabled {
 
 /* Status styles (aplicar cuando la clase exista en el evento) */
 .admin-calendar .fc .turnix-event--reserved {
-  background: #1E293B !important;
-  border-left-color: #38BDF8 !important;
-  color: #E5E7EB !important;
+  background: #ccecff !important;
+  border-left-color: #99ccff !important;
+  color: #0f172a !important;
 }
 .admin-calendar .fc .turnix-event--confirmed {
-  background: #1F2F2A !important;
-  border-left-color: #22C55E !important;
-  color: #E5E7EB !important;
+  background: #ccffcc !important;
+  border-left-color: #99ffcc !important;
+  color: #0f172a !important;
 }
 .admin-calendar .fc .turnix-event--pending {
-  background: #2A2F1E !important;
-  border-left-color: #F59E0B !important;
-  color: #E5E7EB !important;
+  background: #fff5cc !important;
+  border-left-color: #ffcc99 !important;
+  color: #0f172a !important;
 }
 .admin-calendar .fc .turnix-event--canceled {
-  background: #2A1E1E !important;
-  border-left-color: #EF4444 !important;
-  color: #9CA3AF !important;
+  background: #ffcccc !important;
+  border-left-color: #ff99cc !important;
+  color: #475569 !important;
 }
 
-[data-theme="light"] .admin-calendar .fc .turnix-event--reserved {
-  background: #E0F2FE !important;
-  border-left-color: #38BDF8 !important;
-  color: #0F172A !important;
-}
-[data-theme="light"] .admin-calendar .fc .turnix-event--confirmed {
-  background: #DCFCE7 !important;
-  border-left-color: #22C55E !important;
-  color: #0F172A !important;
-}
-[data-theme="light"] .admin-calendar .fc .turnix-event--pending {
-  background: #FEF3C7 !important;
-  border-left-color: #F59E0B !important;
-  color: #0F172A !important;
-}
+/* Light mode keeps same pastel palette for consistency */
+[data-theme="light"] .admin-calendar .fc .turnix-event--reserved,
+[data-theme="light"] .admin-calendar .fc .turnix-event--confirmed,
+[data-theme="light"] .admin-calendar .fc .turnix-event--pending,
 [data-theme="light"] .admin-calendar .fc .turnix-event--canceled {
-  background: #FEE2E2 !important;
-  border-left-color: #EF4444 !important;
-  color: #475569 !important;
+  filter: none !important;
 }
 
 .turnix-modal-backdrop {
