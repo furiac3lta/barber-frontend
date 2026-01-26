@@ -20,7 +20,7 @@ export class BookingDatePage {
   ngOnInit() {
     // Si entran directo, volvemos a servicios
     if (!this.state.isReadyForDate()) {
-      this.router.navigate(['/booking/services']);
+      this.router.navigate(['/business']);
     }
     if (this.state.date) {
       const parsed = new Date(`${this.state.date}T00:00:00`);

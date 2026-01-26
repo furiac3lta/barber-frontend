@@ -16,7 +16,7 @@ export const RoleGuard: CanActivateFn = (route) => {
   if (allowed.length === 0) return true;
 
   if (!auth.role || !allowed.includes(auth.role)) {
-    router.navigate(['/booking/services']);
+    router.navigate(['/business']);
     return false;
   }
 

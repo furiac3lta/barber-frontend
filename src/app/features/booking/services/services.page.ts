@@ -26,6 +26,7 @@ export class ServicesPage {
   name = '';
   durationMin: number | null = 30;
   price: number | null = null;
+  breakMin: number | null = 0;
 
   loading = false;
   errorMsg = '';
@@ -59,7 +60,8 @@ export class ServicesPage {
     const payload: CreateServiceRequest = {
       name: this.name.trim(),
       durationMin: this.durationMin,
-      price: this.price
+      price: this.price,
+      breakMin: this.breakMin ?? 0
     };
 
     this.loading = true;
@@ -70,6 +72,7 @@ export class ServicesPage {
         this.name = '';
         this.durationMin = 30;
         this.price = null;
+        this.breakMin = 0;
         this.load();
       },
       error: (err) => {

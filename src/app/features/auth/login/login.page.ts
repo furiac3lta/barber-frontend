@@ -80,7 +80,7 @@ export class LoginPage {
             this.router.navigate([returnUrl]);
             return;
           }
-          this.router.navigate(['/booking/services']);
+          this.router.navigate(['/business']);
         },
         error: (err) => {
           const msg = err?.error?.message ?? 'Error login';
@@ -116,7 +116,7 @@ export class LoginPage {
           this.bookingState.clientId = this.authState.userId ?? this.bookingState.clientId;
           this.needsName = false;
           this.registerMode = false;
-          this.router.navigate(['/booking/services']);
+          this.router.navigate(['/business']);
         },
         error: (err) => {
           this.errorMsg = err?.error?.message ?? 'No se pudo registrar';

@@ -5,6 +5,7 @@ import { BusinessDTO, CreateBusinessRequest } from './business';
 
 export interface UpdateBusinessRequest {
   name: string;
+  description?: string | null;
   phone: string;
   address?: string | null;
 }

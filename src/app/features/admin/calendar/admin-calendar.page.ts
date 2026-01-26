@@ -433,6 +433,8 @@ export class AdminCalendarPage implements AfterViewInit {
     const base = this.getAvailabilityForDate(date);
     if (base) {
       this.setCalendarHours(base.start, base.end);
+    } else {
+      this.setCalendarHours('00:00:00', '00:00:00');
     }
 
     this.availabilityService.getException(this.businessId, date).pipe(

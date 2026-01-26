@@ -81,5 +81,5 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/my-appointments/my-appointments').then(m => m.MyAppointmentsPage)
   },
 
-  { path: '**', redirectTo: 'booking/services' }
+  { path: '**', redirectTo: 'business' }
 ];

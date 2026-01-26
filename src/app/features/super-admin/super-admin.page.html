@@ -10,6 +10,7 @@
     <summary class="cursor-pointer px-4 py-3 font-semibold">Nuevo negocio</summary>
     <div class="px-4 pb-4 space-y-3">
       <input class="border rounded-lg p-2 w-full" placeholder="Nombre" [(ngModel)]="name" />
+      <input class="border rounded-lg p-2 w-full" placeholder="Descripción (opcional)" [(ngModel)]="description" />
       <input class="border rounded-lg p-2 w-full" placeholder="Teléfono" [(ngModel)]="phone" />
       <input class="border rounded-lg p-2 w-full" placeholder="Dirección (opcional)" [(ngModel)]="address" />
 
@@ -37,6 +38,7 @@
           <div class="card-row gap-3">
             <div class="card-meta">
               <div class="text-sm font-semibold">{{ b.name }}</div>
+              <div class="text-xs text-neutral-500" *ngIf="b.description">{{ b.description }}</div>
               <div class="text-xs text-neutral-500">{{ b.phone }}</div>
               <div class="text-xs text-neutral-500" *ngIf="b.address">{{ b.address }}</div>
               <div class="text-xs" [class.text-emerald-600]="b.active" [class.text-red-600]="b.active === false">
@@ -65,6 +67,7 @@
 
           <div class="space-y-2" *ngIf="editingBusinessId === b.id">
             <input class="border rounded-lg p-2 w-full" [(ngModel)]="editName" placeholder="Nombre" />
+            <input class="border rounded-lg p-2 w-full" [(ngModel)]="editDescription" placeholder="Descripción (opcional)" />
             <input class="border rounded-lg p-2 w-full" [(ngModel)]="editPhone" placeholder="Teléfono" />
             <input class="border rounded-lg p-2 w-full" [(ngModel)]="editAddress" placeholder="Dirección (opcional)" />
             <div class="flex gap-2">

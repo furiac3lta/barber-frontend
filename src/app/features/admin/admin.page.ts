@@ -44,6 +44,7 @@ export class AdminPage {
   serviceName = '';
   serviceDurationMin: number | null = 30;
   servicePrice: number | null = null;
+  serviceBreakMin: number | null = 0;
 
   barberName = '';
   barberEmail = '';
@@ -57,6 +58,7 @@ export class AdminPage {
   editName = '';
   editDurationMin: number | null = null;
   editPrice: number | null = null;
+  editBreakMin: number | null = null;
 
   availabilityDays = [
     { key: 'MONDAY', label: 'Lunes' },
@@ -200,7 +202,8 @@ export class AdminPage {
     const payload: CreateServiceRequest = {
       name: this.serviceName.trim(),
       durationMin: this.serviceDurationMin,
-      price: this.servicePrice
+      price: this.servicePrice,
+      breakMin: this.serviceBreakMin ?? 0
     };
 
     this.loadingServices = true;
@@ -211,6 +214,7 @@ export class AdminPage {
         this.serviceName = '';
         this.serviceDurationMin = 30;
         this.servicePrice = null;
+        this.serviceBreakMin = 0;
         this.loadServices();
       },
       error: (err) => {
@@ -238,6 +242,7 @@ export class AdminPage {
     this.editName = service.name;
     this.editDurationMin = service.durationMin;
     this.editPrice = service.price;
+    this.editBreakMin = service.breakMin ?? 0;
     this.errorServices = '';
   }
 
@@ -246,6 +251,7 @@ export class AdminPage {
     this.editName = '';
     this.editDurationMin = null;
     this.editPrice = null;
+    this.editBreakMin = null;
   }
 
   saveEdit(serviceId: number) {
@@ -257,7 +263,8 @@ export class AdminPage {
     const payload: UpdateServiceRequest = {
       name: this.editName.trim(),
       durationMin: this.editDurationMin,
-      price: this.editPrice
+      price: this.editPrice,
+      breakMin: this.editBreakMin ?? 0
     };
 
     this.loadingServices = true;

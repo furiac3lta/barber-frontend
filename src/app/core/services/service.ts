@@ -7,6 +7,7 @@ export interface ServiceItemDTO {
   name: string;
   durationMin: number;
   price: number;
+  breakMin?: number | null;
   active: boolean;
   businessId: number;
 }
@@ -15,12 +16,14 @@ export interface CreateServiceRequest {
   name: string;
   durationMin: number;
   price: number;
+  breakMin?: number | null;
 }
 
 export interface UpdateServiceRequest {
   name: string;
   durationMin: number;
   price: number;
+  breakMin?: number | null;
 }
 
 @Injectable({ providedIn: 'root' })

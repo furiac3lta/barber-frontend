@@ -23,6 +23,7 @@
         <div class="card-row gap-3">
           <div class="card-meta">
             <div class="text-sm font-semibold">{{ b.name }}</div>
+            <div class="text-xs text-neutral-500" *ngIf="b.description">{{ b.description }}</div>
             <div class="text-xs text-neutral-500" *ngIf="b.address">{{ b.address }}</div>
             <div class="text-xs text-neutral-500" *ngIf="b.phone">{{ b.phone }}</div>
           </div>

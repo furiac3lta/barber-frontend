@@ -37,6 +37,7 @@ export class SuperAdminPage implements OnInit {
   adminError = '';
 
   name = '';
+  description = '';
   phone = '';
   address = '';
   creatingBusiness = false;
@@ -44,6 +45,7 @@ export class SuperAdminPage implements OnInit {
 
   editingBusinessId: number | null = null;
   editName = '';
+  editDescription = '';
   editPhone = '';
   editAddress = '';
   editingBusiness = false;
@@ -148,6 +150,7 @@ export class SuperAdminPage implements OnInit {
 
     const payload: CreateBusinessRequest = {
       name: this.name.trim(),
+      description: this.description.trim() || null,
       phone: this.phone.trim(),
       address: this.address.trim() || null
     };
@@ -158,6 +161,7 @@ export class SuperAdminPage implements OnInit {
     this.api.createBusiness(payload).subscribe({
       next: () => {
         this.name = '';
+        this.description = '';
         this.phone = '';
         this.address = '';
         this.creatingBusiness = false;
@@ -173,6 +177,7 @@ export class SuperAdminPage implements OnInit {
   startEdit(business: BusinessDTO) {
     this.editingBusinessId = business.id;
     this.editName = business.name;
+    this.editDescription = business.description ?? '';
     this.editPhone = business.phone;
     this.editAddress = business.address ?? '';
     this.createBusinessError = '';
@@ -181,6 +186,7 @@ export class SuperAdminPage implements OnInit {
   cancelEdit() {
     this.editingBusinessId = null;
     this.editName = '';
+    this.editDescription = '';
     this.editPhone = '';
     this.editAddress = '';
   }
@@ -193,6 +199,7 @@ export class SuperAdminPage implements OnInit {
 
     const payload: UpdateBusinessRequest = {
       name: this.editName.trim(),
+      description: this.editDescription.trim() || null,
       phone: this.editPhone.trim(),
       address: this.editAddress.trim() || null
     };

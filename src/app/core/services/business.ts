@@ -5,6 +5,7 @@ import { APP_CONFIG, AppConfig } from '../config/app.config';
 export interface BusinessDTO {
   id: number;
   name: string;
+  description?: string | null;
   phone: string;
   address?: string | null;
   active?: boolean;
@@ -12,6 +13,7 @@ export interface BusinessDTO {
 
 export interface CreateBusinessRequest {
   name: string;
+  description?: string | null;
   phone: string;
   address?: string | null;
 }

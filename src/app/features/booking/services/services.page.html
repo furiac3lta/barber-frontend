@@ -22,6 +22,11 @@
       <input type="number" min="1" [(ngModel)]="price" />
     </label>
 
+    <label>
+      Descanso entre turnos (min)
+      <input type="number" min="0" [(ngModel)]="breakMin" />
+    </label>
+
     <button (click)="create()" [disabled]="loading">Crear</button>
 
     <p class="error" *ngIf="errorMsg">{{ errorMsg }}</p>

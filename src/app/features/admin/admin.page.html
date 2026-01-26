@@ -229,6 +229,13 @@
         min="1"
         [(ngModel)]="servicePrice"
       />
+      <input
+        class="border rounded-lg p-2 w-full"
+        placeholder="Descanso entre turnos (min)"
+        type="number"
+        min="0"
+        [(ngModel)]="serviceBreakMin"
+      />
 
       <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="createService()" [disabled]="loadingServices">
         {{ loadingServices ? 'Guardando...' : 'Agregar servicio' }}
@@ -245,6 +252,7 @@
               <div class="text-sm font-semibold">{{ s.name }}</div>
               <div class="text-xs text-neutral-500">
                 {{ s.durationMin }} min · ${{ s.price }}
+                <span *ngIf="(s.breakMin ?? 0) > 0"> · descanso {{ s.breakMin }} min</span>
               </div>
             </div>
 
@@ -264,6 +272,7 @@
               <input class="border rounded-lg p-2" type="number" min="1" [(ngModel)]="editDurationMin" placeholder="Duración (min)" />
               <input class="border rounded-lg p-2" type="number" min="1" [(ngModel)]="editPrice" placeholder="Precio ($)" />
             </div>
+            <input class="border rounded-lg p-2 w-full" type="number" min="0" [(ngModel)]="editBreakMin" placeholder="Descanso (min)" />
             <div class="flex gap-2">
               <button class="flex-1 bg-neutral-900 text-white py-2 rounded-lg" (click)="saveEdit(s.id)">
                 Guardar

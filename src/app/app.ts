@@ -51,7 +51,7 @@ import { BusinessService } from './core/services/business';
                routerLinkActive="is-active"
                [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
             <a class="footer-item py-2 rounded-lg text-center app-primary"
-               routerLink="/booking/services"
+               routerLink="/business"
                routerLinkActive="is-active"
                [routerLinkActiveOptions]="{ exact: true }">Reservar turno</a>
             <a class="footer-item py-2 rounded-lg text-center border app-outline"

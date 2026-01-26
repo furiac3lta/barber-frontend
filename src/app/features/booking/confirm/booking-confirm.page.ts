@@ -44,7 +44,7 @@ export class BookingConfirmPage implements OnInit {
 
   ngOnInit() {
     if (!this.state.isReadyForConfirm()) {
-      this.router.navigate(['/booking/services']);
+      this.router.navigate(['/business']);
     }
   }
 

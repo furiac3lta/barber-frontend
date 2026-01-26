@@ -18,6 +18,7 @@ export class AdminBusinessPage implements OnInit {
   errorMsg = '';
 
   name = '';
+  description = '';
   address = '';
   phone = '';
   creating = false;
@@ -51,6 +52,7 @@ export class AdminBusinessPage implements OnInit {
 
     const payload: CreateBusinessRequest = {
       name: this.name.trim(),
+      description: this.description.trim() || null,
       phone: this.phone.trim(),
       address: this.address.trim() || null
     };
@@ -61,6 +63,7 @@ export class AdminBusinessPage implements OnInit {
     this.businessService.create(payload).subscribe({
       next: () => {
         this.name = '';
+        this.description = '';
         this.address = '';
         this.phone = '';
         this.creating = false;
