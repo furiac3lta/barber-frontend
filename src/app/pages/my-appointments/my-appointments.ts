@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 import { AppointmentService, AppointmentResponse } from '../../core/services/appointment.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -11,7 +12,7 @@ import { BookingStateService } from '../../features/booking/booking-state.servic
 @Component({
   standalone: true,
   selector: 'app-my-appointments-page',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: 'my-appointments.html',
 })
 export class MyAppointmentsPage {
@@ -24,6 +25,11 @@ export class MyAppointmentsPage {
 
   loading = false;
   errorMsg = '';
+  passwordMsg = '';
+  passwordLoading = false;
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
 
   appointments: AppointmentResponse[] = [];
   barbers: BarberDTO[] = [];
@@ -126,5 +132,35 @@ export class MyAppointmentsPage {
     if (status === 'RESERVED') return 'bg-blue-50 text-blue-700 border-blue-200';
     if (status === 'CANCELED') return 'bg-neutral-100 text-neutral-700 border-neutral-200';
     return 'bg-green-50 text-green-700 border-green-200';
+  }
+
+  changeOwnPassword() {
+    this.passwordMsg = '';
+    if (!this.currentPassword.trim() || !this.newPassword.trim() || !this.confirmPassword.trim()) {
+      this.passwordMsg = 'Completá todos los campos';
+      return;
+    }
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordMsg = 'Las contraseñas no coinciden';
+      return;
+    }
+    this.passwordLoading = true;
+    this.auth.changePassword({
+      currentPassword: this.currentPassword,
+      newPassword: this.newPassword,
+      confirmPassword: this.confirmPassword
+    }).subscribe({
+      next: (res) => {
+        this.passwordMsg = res?.message ?? 'Contraseña actualizada';
+        this.currentPassword = '';
+        this.newPassword = '';
+        this.confirmPassword = '';
+        this.passwordLoading = false;
+      },
+      error: (err) => {
+        this.passwordMsg = err?.error?.message ?? 'No se pudo actualizar la contraseña';
+        this.passwordLoading = false;
+      }
+    });
   }
 }

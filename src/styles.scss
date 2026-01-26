@@ -403,9 +403,9 @@ button:disabled {
 .admin-calendar .fc .fc-event {
   border-radius: 12px;
   box-shadow: none;
-  border: 1px solid var(--turnix-border);
-  background: var(--turnix-surface);
-  color: var(--turnix-text);
+  border: 1px solid var(--turnix-border) !important;
+  background: var(--turnix-surface) !important;
+  color: var(--turnix-text) !important;
   padding: 4px 6px;
   overflow: hidden;
 }
@@ -446,45 +446,45 @@ button:disabled {
 
 /* Status styles (aplicar cuando la clase exista en el evento) */
 .admin-calendar .fc .turnix-event--reserved {
-  background: #1E293B;
-  border-left-color: #38BDF8;
-  color: #E5E7EB;
+  background: #1E293B !important;
+  border-left-color: #38BDF8 !important;
+  color: #E5E7EB !important;
 }
 .admin-calendar .fc .turnix-event--confirmed {
-  background: #1F2F2A;
-  border-left-color: #22C55E;
-  color: #E5E7EB;
+  background: #1F2F2A !important;
+  border-left-color: #22C55E !important;
+  color: #E5E7EB !important;
 }
 .admin-calendar .fc .turnix-event--pending {
-  background: #2A2F1E;
-  border-left-color: #F59E0B;
-  color: #E5E7EB;
+  background: #2A2F1E !important;
+  border-left-color: #F59E0B !important;
+  color: #E5E7EB !important;
 }
 .admin-calendar .fc .turnix-event--canceled {
-  background: #2A1E1E;
-  border-left-color: #EF4444;
-  color: #9CA3AF;
+  background: #2A1E1E !important;
+  border-left-color: #EF4444 !important;
+  color: #9CA3AF !important;
 }
 
 [data-theme="light"] .admin-calendar .fc .turnix-event--reserved {
-  background: #E0F2FE;
-  border-left-color: #38BDF8;
-  color: #0F172A;
+  background: #E0F2FE !important;
+  border-left-color: #38BDF8 !important;
+  color: #0F172A !important;
 }
 [data-theme="light"] .admin-calendar .fc .turnix-event--confirmed {
-  background: #DCFCE7;
-  border-left-color: #22C55E;
-  color: #0F172A;
+  background: #DCFCE7 !important;
+  border-left-color: #22C55E !important;
+  color: #0F172A !important;
 }
 [data-theme="light"] .admin-calendar .fc .turnix-event--pending {
-  background: #FEF3C7;
-  border-left-color: #F59E0B;
-  color: #0F172A;
+  background: #FEF3C7 !important;
+  border-left-color: #F59E0B !important;
+  color: #0F172A !important;
 }
 [data-theme="light"] .admin-calendar .fc .turnix-event--canceled {
-  background: #FEE2E2;
-  border-left-color: #EF4444;
-  color: #475569;
+  background: #FEE2E2 !important;
+  border-left-color: #EF4444 !important;
+  color: #475569 !important;
 }
 
 .turnix-modal-backdrop {

@@ -39,6 +39,7 @@ export class BookingConfirmPage implements OnInit {
   email = '';
   phone = '';
   password = '';
+  reason = '';
 
   appointment?: AppointmentResponse;
 
@@ -54,6 +55,7 @@ export class BookingConfirmPage implements OnInit {
       this.errorMsg = 'Registrate para confirmar la reserva.';
       return;
     }
+    this.state.reason = this.reason.trim() || undefined;
     this.state.clientId = this.authState.userId;
     this.confirmInternal();
   }
@@ -85,6 +87,7 @@ export class BookingConfirmPage implements OnInit {
       .subscribe({
         next: () => {
           this.state.clientId = this.authState.userId ?? this.state.clientId;
+          this.state.reason = this.reason.trim() || undefined;
           this.confirmInternal();
         },
         error: (err) => {
@@ -129,7 +132,8 @@ export class BookingConfirmPage implements OnInit {
       serviceId: this.state.serviceId!,
       clientId: this.state.clientId!,
       date: this.state.date!,
-      time: this.state.time!
+      time: this.state.time!,
+      reason: this.state.reason ?? null
     };
 
     this.appointmentService.create(req).subscribe({

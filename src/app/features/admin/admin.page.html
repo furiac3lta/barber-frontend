@@ -309,6 +309,56 @@
     </div>
   </details>
 
+  <!-- Seguridad -->
+  <details class="bg-white border rounded-2xl">
+    <summary class="cursor-pointer px-4 py-3 font-semibold">Seguridad</summary>
+    <div class="px-4 pb-4 space-y-4">
+      <div class="space-y-2">
+        <div class="text-sm font-medium">Cambiar mi contraseña</div>
+        <label class="text-xs text-neutral-600">
+          Contraseña actual
+          <input class="border rounded-lg p-2 w-full" type="password" [(ngModel)]="currentPassword" />
+        </label>
+        <label class="text-xs text-neutral-600">
+          Nueva contraseña
+          <input class="border rounded-lg p-2 w-full" type="password" [(ngModel)]="newPassword" />
+        </label>
+        <label class="text-xs text-neutral-600">
+          Confirmar nueva contraseña
+          <input class="border rounded-lg p-2 w-full" type="password" [(ngModel)]="confirmPassword" />
+        </label>
+        <button class="w-full bg-neutral-900 text-white py-2 rounded-lg" (click)="changeOwnPassword()" [disabled]="passwordLoading">
+          {{ passwordLoading ? 'Guardando...' : 'Cambiar contraseña' }}
+        </button>
+        <div *ngIf="passwordMsg" class="text-sm text-neutral-600">{{ passwordMsg }}</div>
+      </div>
+
+      <div class="border-t pt-4 space-y-2">
+        <div class="text-sm font-medium">Resetear contraseña de usuario (cliente / profesional)</div>
+        <label class="text-xs text-neutral-600">
+          Email del usuario
+          <input class="border rounded-lg p-2 w-full" type="email" [(ngModel)]="resetEmail" />
+        </label>
+        <label class="text-xs text-neutral-600">
+          Teléfono del usuario
+          <input class="border rounded-lg p-2 w-full" type="text" [(ngModel)]="resetPhone" />
+        </label>
+        <label class="text-xs text-neutral-600">
+          Nueva contraseña
+          <input class="border rounded-lg p-2 w-full" type="password" [(ngModel)]="resetNewPassword" />
+        </label>
+        <label class="text-xs text-neutral-600">
+          Confirmar contraseña
+          <input class="border rounded-lg p-2 w-full" type="password" [(ngModel)]="resetConfirmPassword" />
+        </label>
+        <button class="w-full border py-2 rounded-lg" (click)="resetUserPassword()" [disabled]="resetLoading">
+          {{ resetLoading ? 'Guardando...' : 'Resetear contraseña' }}
+        </button>
+        <div *ngIf="resetMsg" class="text-sm text-neutral-600">{{ resetMsg }}</div>
+      </div>
+    </div>
+  </details>
+
   <!-- Profesionales -->
   <details class="bg-white border rounded-2xl">
     <summary class="cursor-pointer px-4 py-3 font-semibold">Profesionales</summary>

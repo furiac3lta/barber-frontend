@@ -14,6 +14,7 @@ export interface AdminCalendarEvent {
   serviceName: string;
   clientName: string;
   clientPhone?: string;
+  reason?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

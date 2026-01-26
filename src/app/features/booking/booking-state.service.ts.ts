@@ -17,6 +17,7 @@ export class BookingStateService {
 
   date?: string;
   time?: string;
+  reason?: string;
   rescheduleAppointmentId?: number;
 
   // ======================
@@ -50,6 +51,7 @@ export class BookingStateService {
     this.barberName = undefined;
     this.date = undefined;
     this.time = undefined;
+    this.reason = undefined;
     this.rescheduleAppointmentId = undefined;
     sessionStorage.removeItem('rescheduleAppointmentId');
   }

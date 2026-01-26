@@ -18,6 +18,16 @@
       <span class="text-neutral-500">Hora</span>
       <span class="font-semibold">{{ state.time }}</span>
     </div>
+    <div class="pt-2 space-y-2">
+      <label class="text-sm text-neutral-600">Motivo de la consulta</label>
+      <textarea
+        class="border rounded-lg p-2 w-full"
+        rows="3"
+        maxlength="300"
+        [(ngModel)]="reason"
+        placeholder="Ej: control, consulta inicial, seguimiento, dolor lumbar, etc."></textarea>
+      <div class="text-xs text-neutral-500">{{ reason?.length || 0 }}/300</div>
+    </div>
   </div>
 
   <div *ngIf="!ok && !authState.isLoggedIn" class="bg-white rounded-2xl border p-4 space-y-3">

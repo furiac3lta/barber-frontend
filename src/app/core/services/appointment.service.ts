@@ -10,6 +10,7 @@ export interface CreateAppointmentRequest {
   clientId: number;
   date: string;              // yyyy-MM-dd
   time: string;              // HH:mm
+  reason?: string | null;
 }
 
 export interface AppointmentResponse {
@@ -26,6 +27,7 @@ export interface AppointmentResponse {
   serviceId: number;
   serviceName: string;
   serviceDurationMin: number;
+  reason?: string | null;
 }
 
 export interface RescheduleAppointmentRequest {

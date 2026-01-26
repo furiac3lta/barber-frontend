@@ -11,6 +11,7 @@ import { AvailabilityService, AvailabilityItem, AvailabilityException } from '..
 import { AuthStore } from '../../core/auth/auth.store';
 import { ActivatedRoute } from '@angular/router';
 import { AuthStateService } from '../../core/auth/auth-state.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   standalone: true,
@@ -25,6 +26,7 @@ export class AdminPage {
   private store = inject(AuthStore);
   private route = inject(ActivatedRoute);
   authState = inject(AuthStateService);
+  private authService = inject(AuthService);
 
   businessId = this.store.businessId ?? 1;
 
@@ -92,6 +94,20 @@ export class AdminPage {
 
   editingBarberServicesId: number | null = null;
   selectedServiceIds: number[] = [];
+
+  // Seguridad
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  passwordLoading = false;
+  passwordMsg = '';
+
+  resetEmail = '';
+  resetPhone = '';
+  resetNewPassword = '';
+  resetConfirmPassword = '';
+  resetLoading = false;
+  resetMsg = '';
 
   ngOnInit() {
     this.ensureAvailabilityForm();
@@ -294,6 +310,72 @@ export class AdminPage {
       error: (err) => {
         this.errorBarbers = err?.error?.message ?? 'Error cargando profesionales';
         this.loadingBarbers = false;
+      }
+    });
+  }
+
+  changeOwnPassword() {
+    this.passwordMsg = '';
+    if (!this.currentPassword.trim() || !this.newPassword.trim() || !this.confirmPassword.trim()) {
+      this.passwordMsg = 'Completá todos los campos';
+      return;
+    }
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordMsg = 'Las contraseñas no coinciden';
+      return;
+    }
+    this.passwordLoading = true;
+    this.authService.changePassword({
+      currentPassword: this.currentPassword,
+      newPassword: this.newPassword,
+      confirmPassword: this.confirmPassword
+    }).subscribe({
+      next: (res) => {
+        this.passwordMsg = res?.message ?? 'Contraseña actualizada';
+        this.currentPassword = '';
+        this.newPassword = '';
+        this.confirmPassword = '';
+        this.passwordLoading = false;
+      },
+      error: (err) => {
+        this.passwordMsg = err?.error?.message ?? 'No se pudo actualizar la contraseña';
+        this.passwordLoading = false;
+      }
+    });
+  }
+
+  resetUserPassword() {
+    this.resetMsg = '';
+    if (!this.resetNewPassword.trim() || !this.resetConfirmPassword.trim()) {
+      this.resetMsg = 'Completá la nueva contraseña';
+      return;
+    }
+    if (!this.resetEmail.trim() && !this.resetPhone.trim()) {
+      this.resetMsg = 'Ingresá email o teléfono del usuario';
+      return;
+    }
+    if (this.resetNewPassword !== this.resetConfirmPassword) {
+      this.resetMsg = 'Las contraseñas no coinciden';
+      return;
+    }
+    this.resetLoading = true;
+    this.authService.resetPassword({
+      targetEmail: this.resetEmail.trim() || null,
+      targetPhone: this.resetPhone.trim() || null,
+      newPassword: this.resetNewPassword,
+      confirmPassword: this.resetConfirmPassword
+    }).subscribe({
+      next: (res) => {
+        this.resetMsg = res?.message ?? 'Contraseña reseteada';
+        this.resetEmail = '';
+        this.resetPhone = '';
+        this.resetNewPassword = '';
+        this.resetConfirmPassword = '';
+        this.resetLoading = false;
+      },
+      error: (err) => {
+        this.resetMsg = err?.error?.message ?? 'No se pudo resetear';
+        this.resetLoading = false;
       }
     });
   }

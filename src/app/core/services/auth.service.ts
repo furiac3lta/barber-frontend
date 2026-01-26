@@ -33,6 +33,20 @@ export interface MeResponse {
   businessId: number | null;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface ResetPasswordRequest {
+  targetUserId?: number | null;
+  targetEmail?: string | null;
+  targetPhone?: string | null;
+  newPassword: string;
+  confirmPassword: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
@@ -78,6 +92,20 @@ export class AuthService {
 
   me() {
     return this.http.get<MeResponse>(`${this.baseUrl}/me`);
+  }
+
+  changePassword(payload: ChangePasswordRequest) {
+    return this.http.post<{ message: string }>(
+      `${this.config.apiUrl}/users/password/change`,
+      payload
+    );
+  }
+
+  resetPassword(payload: ResetPasswordRequest) {
+    return this.http.post<{ message: string }>(
+      `${this.config.apiUrl}/users/password/reset`,
+      payload
+    );
   }
 
   logout() {

@@ -12,6 +12,7 @@ import esLocale from '@fullcalendar/core/locales/es';
 import { AdminCalendarService, AdminCalendarEvent } from '../../../core/services/admin-calendar.service';
 import { AvailabilityService, AvailabilityItem, AvailabilityException } from '../../../core/services/availability.service';
 import { AppointmentService } from '../../../core/services/appointment.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
@@ -28,6 +29,7 @@ export class AdminCalendarPage implements AfterViewInit {
   private availabilityService = inject(AvailabilityService);
   private appointmentService = inject(AppointmentService);
   private router = inject(Router);
+  private authService = inject(AuthService);
 
   @ViewChild(FullCalendarComponent) calendarComponent?: FullCalendarComponent;
 
@@ -72,6 +74,12 @@ export class AdminCalendarPage implements AfterViewInit {
   rescheduleTime = '';
   reschedulingEvent = false;
   rescheduleError = '';
+  // Seguridad
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
+  passwordLoading = false;
+  passwordMsg = '';
   calendarEvents: Array<{
     id: string;
     title: string;
@@ -154,6 +162,8 @@ export class AdminCalendarPage implements AfterViewInit {
         : arg.event.title;
       const clientName = arg.event.extendedProps?.clientName || 'Cliente';
       const clientPhone = arg.event.extendedProps?.clientPhone;
+      const reason = arg.event.extendedProps?.reason;
+      const titleAttr = reason ? `${service} · ${reason}` : service;
       const clientLine = clientPhone ? `${clientName} · ${clientPhone}` : clientName;
       if (isMonth) {
         return {
@@ -168,7 +178,7 @@ export class AdminCalendarPage implements AfterViewInit {
         const label = arg.event.extendedProps?.shortTitle || arg.event.title;
         return {
           html: `
-            <div class="turnix-event-label" title="${label}">${label}</div>
+            <div class="turnix-event-label" title="${titleAttr}">${label}</div>
           `
         };
       }
@@ -357,7 +367,8 @@ export class AdminCalendarPage implements AfterViewInit {
         extendedProps: {
           shortTitle: a.serviceName,
           clientName: a.clientName,
-          clientPhone: a.clientPhone
+          clientPhone: a.clientPhone,
+          reason: a.reason
         }
       };
     });
@@ -675,6 +686,36 @@ export class AdminCalendarPage implements AfterViewInit {
       error: (err) => {
         this.rescheduleError = err?.error?.message ?? 'No se pudo reprogramar';
         this.reschedulingEvent = false;
+      }
+    });
+  }
+
+  changeOwnPassword() {
+    this.passwordMsg = '';
+    if (!this.currentPassword.trim() || !this.newPassword.trim() || !this.confirmPassword.trim()) {
+      this.passwordMsg = 'Completá todos los campos';
+      return;
+    }
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordMsg = 'Las contraseñas no coinciden';
+      return;
+    }
+    this.passwordLoading = true;
+    this.authService.changePassword({
+      currentPassword: this.currentPassword,
+      newPassword: this.newPassword,
+      confirmPassword: this.confirmPassword
+    }).subscribe({
+      next: (res) => {
+        this.passwordMsg = res?.message ?? 'Contraseña actualizada';
+        this.currentPassword = '';
+        this.newPassword = '';
+        this.confirmPassword = '';
+        this.passwordLoading = false;
+      },
+      error: (err) => {
+        this.passwordMsg = err?.error?.message ?? 'No se pudo actualizar la contraseña';
+        this.passwordLoading = false;
       }
     });
   }
