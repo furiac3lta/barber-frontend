@@ -342,6 +342,7 @@ export class AdminCalendarPage implements AfterViewInit {
       const end = new Date(start.getTime() + durationMinutes * 60 * 1000);
       const color = this.colorByIndex(index);
       const isSelected = this.selectedEventId === String(a.id);
+      const statusClass = this.statusEventClass(a.status);
       return {
         id: String(a.id),
         title,
@@ -351,8 +352,8 @@ export class AdminCalendarPage implements AfterViewInit {
         color,
         textColor: this.textColorByColor(color),
         classNames: this.selectedEventId
-          ? (isSelected ? ['fc-selected-event'] : ['fc-dim-event'])
-          : [],
+          ? (isSelected ? ['fc-selected-event', statusClass] : ['fc-dim-event', statusClass])
+          : [statusClass],
         extendedProps: {
           shortTitle: a.serviceName,
           clientName: a.clientName,
@@ -591,6 +592,21 @@ export class AdminCalendarPage implements AfterViewInit {
       case 'ATTENDED': return 'turnix-badge turnix-badge--success';
       case 'CANCELED': return 'turnix-badge turnix-badge--error';
       default: return 'turnix-badge';
+    }
+  }
+
+  private statusEventClass(status: string) {
+    switch (status) {
+      case 'ATTENDED':
+        return 'turnix-event--confirmed';
+      case 'RESERVED':
+        return 'turnix-event--reserved';
+      case 'PENDING':
+        return 'turnix-event--pending';
+      case 'CANCELED':
+        return 'turnix-event--canceled';
+      default:
+        return 'turnix-event--reserved';
     }
   }
 
