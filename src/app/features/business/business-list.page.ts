@@ -17,6 +17,7 @@ export class BusinessListPage implements OnInit {
   businesses: BusinessDTO[] = [];
   loading = false;
   errorMsg = '';
+  searchTerm = '';
 
   ngOnInit() {
     this.load();
@@ -42,5 +43,17 @@ export class BusinessListPage implements OnInit {
     this.bookingState.reset();
     this.bookingState.businessId = business.id;
     this.router.navigate(['/booking/services']);
+  }
+
+  get filteredBusinesses(): BusinessDTO[] {
+    const q = this.searchTerm.trim().toLowerCase();
+    if (!q) return this.businesses;
+    return this.businesses.filter(b =>
+      (b.name ?? '').toLowerCase().includes(q)
+    );
+  }
+
+  clearSearch() {
+    this.searchTerm = '';
   }
 }

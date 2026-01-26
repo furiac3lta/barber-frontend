@@ -472,6 +472,7 @@ button:disabled {
 [data-theme="light"] .admin-calendar .fc .turnix-event--pending,
 [data-theme="light"] .admin-calendar .fc .turnix-event--canceled {
   filter: none !important;
+  color: #0f172a !important;
 }
 
 .turnix-modal-backdrop {
