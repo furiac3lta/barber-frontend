@@ -121,6 +121,15 @@ export class AdminCalendarPage implements AfterViewInit {
     slotLabelFormat: { hour: 'numeric', minute: '2-digit', hour12: false },
     dayMaxEventRows: 3,
     events: [] as any[],
+    datesSet: (info) => {
+      const from = this.formatDate(new Date(info.start));
+      // FullCalendar end is exclusive; go back 1 day for inclusive range
+      const end = new Date(info.end);
+      end.setDate(end.getDate() - 1);
+      const to = this.formatDate(end);
+      this.currentRange = { from, to };
+      this.loadRange(from, to);
+    },
     windowResize: () => {
       this.applyResponsiveView();
     },
@@ -290,24 +299,33 @@ export class AdminCalendarPage implements AfterViewInit {
     this.errorMsg = '';
     this.appointments = [];
 
-    this.applyHoursForDate(this.date, () => {
-      const range = this.weekRange(this.date);
-      this.calendarService.getCalendar(
-        this.businessId,
-        range.from,
-        range.to,
-        this.selectedBarberId ?? undefined
-      ).subscribe({
-        next: (res) => {
-          this.appointments = res ?? [];
-          this.buildEvents();
-          this.loading = false;
-        },
-        error: () => {
-          this.errorMsg = 'No se pudieron cargar las reservas';
-          this.loading = false;
-        }
-      });
+    const api = this.calendarComponent?.getApi();
+    if (api && this.date) {
+      api.gotoDate(this.date);
+    }
+
+    const range = this.currentRange ?? this.weekRange(this.date);
+    this.applyHoursForDate(this.date, () => this.loadRange(range.from, range.to));
+  }
+
+  private currentRange: { from: string; to: string } | null = null;
+
+  private loadRange(from: string, to: string) {
+    this.calendarService.getCalendar(
+      this.businessId,
+      from,
+      to,
+      this.selectedBarberId ?? undefined
+    ).subscribe({
+      next: (res) => {
+        this.appointments = res ?? [];
+        this.buildEvents();
+        this.loading = false;
+      },
+      error: () => {
+        this.errorMsg = 'No se pudieron cargar las reservas';
+        this.loading = false;
+      }
     });
   }
 
@@ -456,10 +474,19 @@ export class AdminCalendarPage implements AfterViewInit {
   }
 
   private setCalendarHours(start: string, end: string) {
+    const fallback = this.getFallbackHours();
+    const normalizedStart = this.normalizeTime(start);
+    const normalizedEnd = this.normalizeTime(end);
+    const safeStart = !normalizedStart || normalizedStart >= normalizedEnd
+      ? fallback.start
+      : normalizedStart;
+    const safeEnd = !normalizedEnd || normalizedStart >= normalizedEnd
+      ? fallback.end
+      : normalizedEnd;
     this.calendarOptions = {
       ...this.calendarOptions,
-      slotMinTime: start,
-      slotMaxTime: end
+      slotMinTime: safeStart,
+      slotMaxTime: safeEnd
     };
   }
 

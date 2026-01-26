@@ -34,6 +34,9 @@ import { BusinessService } from './core/services/business';
                 <div class="text-xs text-white/70">Sesión activa</div>
                 <div *ngIf="auth.name" class="text-[12px] text-white font-medium">{{ auth.name }}</div>
                 <div *ngIf="businessName" class="text-[11px] text-white/70">{{ businessName }}</div>
+                <div *ngIf="roleLabel" class="mt-1 inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold text-[#0b1220] bg-[#38bdf8]">
+                  {{ roleLabel }}
+                </div>
               </div>
             </div>
           </div>
