@@ -1,12 +1,13 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BusinessService, BusinessDTO } from '../../core/services/business';
 import { BookingStateService } from '../booking/booking-state.service.ts';
 
 @Component({
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './business-list.page.html',
 })
 export class BusinessListPage implements OnInit {
